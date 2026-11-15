@@ -18,10 +18,39 @@
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7/bundles/stomp.umd.min.js"></script>
+    <!-- SweetAlert2 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-dark@5/dark.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <!-- Custom Scripts -->
     <script th:src="@{/js/fiscal-code.js}"></script>
     <script th:src="@{/js/main.js}"></script>
+    <style>
+        .swal2-container {
+            z-index: 100000 !important;
+        }
+        .swal2-popup.gymflow-toast {
+            background-color: #1b1b1d !important;
+            border: 1px solid #303033 !important;
+            border-radius: 0.85rem !important;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5) !important;
+            padding: 0.75rem 1rem !important;
+        }
+        .swal2-popup.gymflow-modal {
+            background-color: #1b1b1d !important;
+            border: 1px solid #303033 !important;
+            border-radius: 1rem !important;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.6) !important;
+        }
+        .swal2-popup.gymflow-modal .swal2-title {
+            color: #eeeeef !important;
+            font-size: 1.15rem !important;
+        }
+        .swal2-popup.gymflow-modal .swal2-html-container {
+            color: #a2a2a6 !important;
+            font-size: 0.9rem !important;
+        }
+    </style>
     
     <!-- Additional head elements -->
     <th:block th:if="${additionalHead != null}">

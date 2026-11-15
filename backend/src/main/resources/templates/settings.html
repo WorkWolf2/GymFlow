@@ -610,7 +610,13 @@
                 const id = $(this).data('id');
                 const staff = staffUsers.find(u => String(u.id) === String(id));
                 const name = staff ? staff.fullName : 'questo operatore';
-                if (confirm(`Sei sicuro di voler eliminare l'operatore ${name}?`)) {
+                showConfirm({
+                    title: 'Eliminare operatore?',
+                    text: `Sei sicuro di voler eliminare l'operatore ${name}?`,
+                    confirmButtonText: 'Sì, elimina',
+                    cancelButtonText: 'Annulla'
+                }).then(confirmed => {
+                    if (!confirmed) return;
                     $.ajax({
                         url: '/api/staff/' + id,
                         type: 'DELETE',
@@ -622,7 +628,7 @@
                             showToast('Errore durante l\'eliminazione dell\'operatore', 'danger');
                         }
                     });
-                }
+                });
             });
 
             $('#staff-form').submit(function(e) {
@@ -1085,10 +1091,17 @@
 
             $(document).on('click', '.delete-tmpl-btn', function() {
                 const id = $(this).data('id');
-                if (confirm('Sei sicuro di voler eliminare questo template email?')) {
+                showConfirm({
+                    title: 'Eliminare template?',
+                    text: 'Sei sicuro di voler eliminare questo template email?',
+                    confirmButtonText: 'Sì, elimina',
+                    cancelButtonText: 'Annulla'
+                }).then(confirmed => {
+                    if (!confirmed) return;
                     emailTemplates = emailTemplates.filter(t => String(t.id) !== String(id));
                     saveTemplates();
-                }
+                    showToast('Template eliminato con successo');
+                });
             });
 
             // Invio Dati del Modello (Orchestratore e smistatore in base al tipo impostato)
@@ -1157,27 +1170,7 @@
 
             // Gestore UI Notifiche ad effetto Toast
             function showToast(message, type = 'success') {
-                const toastId = 'toast-' + Date.now();
-                const bgClass = type === 'success' ? 'bg-success/90 border-success' : type === 'danger' ? 'bg-danger/90 border-danger' : 'bg-warning/90 border-warning';
-                const icon = type === 'success' ? 'check-circle' : type === 'danger' ? 'alert-triangle' : 'info';
-
-                $('#toast-container').append(`
-                    <div id="${toastId}" class="card border px-4 py-3 flex items-center gap-3 text-sm text-foreground shadow-card pointer-events-auto transition-opacity duration-150 opacity-0 ${bgClass}">
-                        <i data-lucide="${icon}" class="w-4 h-4 shrink-0 text-foreground"></i>
-                        <div class="flex-1">${message}</div>
-                    </div>
-                `);
-
-                if (window.lucide) lucide.createIcons();
-
-                setTimeout(() => {
-                    $(`#${toastId}`).removeClass('opacity-0').addClass('opacity-100');
-                }, 10);
-
-                setTimeout(() => {
-                    $(`#${toastId}`).removeClass('opacity-100').addClass('opacity-0');
-                    setTimeout(() => { $(`#${toastId}`).remove(); }, 300);
-                }, 4000);
+                return window.showToast(message, type);
             }
 
             // === Sezione Backup Database ===

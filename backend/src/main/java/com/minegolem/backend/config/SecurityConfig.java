@@ -2,6 +2,7 @@ package com.minegolem.backend.config;
 
 import com.minegolem.backend.security.JwtAuthFilter;
 import com.minegolem.backend.security.UserDetailsServiceImpl;
+import com.minegolem.backend.security.ratelimit.RateLimitingFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -21,6 +22,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.web.filter.CorsFilter;
 
 import java.util.Arrays;
 import java.util.List;
@@ -31,6 +33,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SecurityConfig {
 
+    private final RateLimitingFilter rateLimitingFilter;
     private final JwtAuthFilter jwtAuthFilter;
     private final UserDetailsServiceImpl userDetailsService;
 
@@ -52,7 +55,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/public/**").permitAll()
                         .requestMatchers("/api/access-bridge/**").permitAll()
                         .requestMatchers("/access-bridge").permitAll()
-                        .requestMatchers("/api/files/**").permitAll()
+                        .requestMatchers("/api/files/download").permitAll()
                         .requestMatchers("/api/**").authenticated()
 
                         // 🟢 UI COMPLETAMENTE APERTA (THYMELEAF)
@@ -77,6 +80,7 @@ public class SecurityConfig {
                         .anyRequest().permitAll()
                 )
                 .authenticationProvider(authenticationProvider())
+                .addFilterAfter(rateLimitingFilter, CorsFilter.class)
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }

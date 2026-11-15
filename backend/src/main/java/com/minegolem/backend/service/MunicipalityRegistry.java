@@ -5,6 +5,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 
@@ -75,10 +76,12 @@ public class MunicipalityRegistry {
         }
     }
 
+    @Cacheable("provinces")
     public List<Province> listProvinces() {
         return provinces;
     }
 
+    @Cacheable(value = "municipalities", key = "(#birthPlace != null ? #birthPlace.toLowerCase().trim() : '') + '-' + (#provinceSigla != null ? #provinceSigla.toUpperCase().trim() : '')")
     public Optional<Municipality> resolve(String birthPlace, String provinceSigla) {
         return resolveCadastralCode(birthPlace, provinceSigla).flatMap(this::findByCadastralCode);
     }
@@ -134,6 +137,7 @@ public class MunicipalityRegistry {
         return normalized.matches("[A-Z]{2}") ? Optional.of(normalized) : Optional.empty();
     }
 
+    @Cacheable(value = "municipalitiesByCode", key = "#code != null ? #code.toUpperCase().trim() : ''")
     public Optional<Municipality> findByCadastralCode(String code) {
         if (code == null || code.isBlank()) {
             return Optional.empty();

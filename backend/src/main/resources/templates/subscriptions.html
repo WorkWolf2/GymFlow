@@ -19,7 +19,7 @@
                 <div class="w-32 text-xs font-medium text-foreground-muted">Tipo</div>
                 <div class="flex-1 text-xs font-medium text-foreground-muted">Prezzo</div>
                 <div class="flex-1 text-xs font-medium text-foreground-muted">Scadenza</div>
-                <div class="w-16 shrink-0"></div>
+                <div class="w-20 shrink-0"></div>
             </div>
             <div id="subscriptions-list" class="divide-y divide-surface-border">
                 <p class="px-5 py-8 text-center text-sm text-foreground-subtle">Caricamento in corso...</p>
@@ -29,12 +29,13 @@
         <div id="subscription-modal" class="fixed inset-0 bg-background/80 z-50 hidden flex items-center justify-center p-4">
             <div class="bg-surface border border-surface-border rounded shadow-card w-full max-w-md overflow-hidden animate-slide-up">
                 <div class="flex items-center justify-between px-6 py-4 border-b border-surface-border">
-                    <h2 class="text-lg font-semibold text-foreground">Nuovo Piano / Pacchetto</h2>
+                    <h2 id="modal-title" class="text-lg font-semibold text-foreground">Nuovo Piano / Pacchetto</h2>
                     <button class="close-modal text-foreground-muted hover:text-foreground transition-colors">
                         <i data-lucide="x" class="w-5 h-5"></i>
                     </button>
                 </div>
                 <form id="subscription-form" class="p-6 space-y-4">
+                    <input type="hidden" id="sub-id" />
                     <div>
                         <label class="block text-xs font-medium text-foreground-muted mb-1.5">Nome Piano / Pacchetto</label>
                         <input type="text" id="sub-name" required class="input" placeholder="es. Pacchetto 10 Ingressi, Mensile Base" />
@@ -111,18 +112,21 @@
                     $('#sub-color-hex').val(color);
                 });
 
+                let currentSubscriptionTypes = [];
+
                 function loadSubscriptionTypes() {
                     $.ajax({
                         url: '/api/subscription-types',
                         type: 'GET',
                         success: function(data) {
+                            currentSubscriptionTypes = data || [];
                             const list = $('#subscriptions-list');
                             list.empty();
-                            if (data.length === 0) {
+                            if (currentSubscriptionTypes.length === 0) {
                                 list.html('<p class="px-5 py-8 text-center text-sm text-foreground-subtle">Nessun piano trovato.</p>');
                                 return;
                             }
-                            data.forEach(function(sub) {
+                            currentSubscriptionTypes.forEach(function(sub) {
                                 const price = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(sub.defaultPrice || 0);
                                 const expiryText = sub.forcedExpiry
                                     ? `${sub.validityDays || '-'} giorni, fino al ${formatDate(sub.forcedExpiry)}`
@@ -148,8 +152,11 @@
                                         <div class="w-32 text-xs">${typeBadge}</div>
                                         <div class="flex-1 text-sm text-accent">${price}</div>
                                         <div class="flex-1 text-sm text-foreground-muted">${expiryText}</div>
-                                        <div class="w-16 shrink-0 text-right">
-                                            <button class="delete-btn text-danger hover:text-red-400 p-1 rounded hover:bg-danger-bg transition-colors" data-id="${sub.id}">
+                                        <div class="w-20 shrink-0 flex items-center justify-end gap-1">
+                                            <button class="edit-btn text-foreground-muted hover:text-accent p-1.5 rounded hover:bg-surface-active transition-colors" data-id="${sub.id}" title="Modifica piano">
+                                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                                            </button>
+                                            <button class="delete-btn text-danger hover:text-red-400 p-1.5 rounded hover:bg-danger-bg transition-colors" data-id="${sub.id}" title="Elimina piano">
                                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                                             </button>
                                         </div>
@@ -173,20 +180,56 @@
                 });
 
                 $('#new-sub-btn').click(function() {
+                    $('#sub-id').val('');
+                    $('#modal-title').text('Nuovo Piano / Pacchetto');
+                    $('#subscription-form')[0].reset();
                     $('#sub-color').val('#6366f1');
                     $('#sub-color-hex').val('#6366f1');
                     $('#sub-entries-container').addClass('hidden');
+                    $('#submit-sub-btn').text('Crea');
                     $('#subscription-modal').removeClass('hidden');
+                });
+
+                $(document).on('click', '.edit-btn', function() {
+                    const id = $(this).data('id');
+                    const sub = currentSubscriptionTypes.find(s => s.id === id);
+                    if (!sub) return;
+
+                    $('#sub-id').val(sub.id);
+                    $('#modal-title').text('Modifica Piano / Pacchetto');
+                    $('#sub-name').val(sub.name);
+                    $('#sub-type').val(sub.type);
+                    if (sub.type === 'PACCHETTO') {
+                        $('#sub-entries-container').removeClass('hidden');
+                        $('#sub-total-entries').val(sub.totalEntries || '');
+                    } else {
+                        $('#sub-entries-container').addClass('hidden');
+                        $('#sub-total-entries').val('');
+                    }
+                    const color = sub.color || '#6366f1';
+                    $('#sub-color').val(color);
+                    $('#sub-color-hex').val(color);
+                    $('#sub-price').val(sub.defaultPrice != null ? sub.defaultPrice : '');
+                    $('#sub-days').val(sub.validityDays != null ? sub.validityDays : '');
+                    $('#sub-forced-expiry').val(sub.forcedExpiry || '');
+                    $('#submit-sub-btn').text('Salva Modifiche');
+                    $('#subscription-modal').removeClass('hidden');
+                    if (window.lucide) lucide.createIcons();
                 });
 
                 $('.close-modal').click(function() {
                     $('#subscription-modal').addClass('hidden');
+                    $('#sub-id').val('');
+                    $('#modal-title').text('Nuovo Piano / Pacchetto');
                     $('#sub-entries-container').addClass('hidden');
+                    $('#submit-sub-btn').text('Crea');
                     $('#subscription-form')[0].reset();
                 });
 
                 $('#subscription-form').submit(function(e) {
                     e.preventDefault();
+                    const id = $('#sub-id').val();
+                    const isEdit = !!id;
                     $('#submit-sub-btn').prop('disabled', true).text('Salvataggio...');
 
                     const entriesVal = $('#sub-total-entries').val();
@@ -201,33 +244,49 @@
                         active: true
                     };
 
+                    const url = isEdit ? '/api/subscription-types/' + id : '/api/subscription-types';
+                    const method = isEdit ? 'PUT' : 'POST';
+
                     $.ajax({
-                        url: '/api/subscription-types',
-                        type: 'POST',
+                        url: url,
+                        type: method,
                         contentType: 'application/json',
                         data: JSON.stringify(req),
                         success: function() {
                             $('.close-modal').click();
+                            showToast(isEdit ? 'Piano aggiornato con successo' : 'Piano creato con successo');
                             loadSubscriptionTypes();
                         },
                         error: function() {
-                            alert("Errore durante il salvataggio.");
+                            showToast("Errore durante il salvataggio.", "error");
                         },
                         complete: function() {
-                            $('#submit-sub-btn').prop('disabled', false).text('Crea');
+                            $('#submit-sub-btn').prop('disabled', false).text(isEdit ? 'Salva Modifiche' : 'Crea');
                         }
                     });
                 });
 
                 $(document).on('click', '.delete-btn', function() {
-                    if (confirm("Sei sicuro di voler eliminare questo piano?")) {
-                        const id = $(this).data('id');
+                    const id = $(this).data('id');
+                    showConfirm({
+                        title: 'Eliminare questo piano?',
+                        text: 'Sei sicuro di voler eliminare questo piano di abbonamento?',
+                        confirmButtonText: 'Sì, elimina',
+                        cancelButtonText: 'Annulla'
+                    }).then(confirmed => {
+                        if (!confirmed) return;
                         $.ajax({
                             url: '/api/subscription-types/' + id,
                             type: 'DELETE',
-                            success: loadSubscriptionTypes
+                            success: function() {
+                                showToast('Piano eliminato con successo');
+                                loadSubscriptionTypes();
+                            },
+                            error: function() {
+                                showToast('Errore durante l\'eliminazione del piano', 'error');
+                            }
                         });
-                    }
+                    });
                 });
             });
         </script>

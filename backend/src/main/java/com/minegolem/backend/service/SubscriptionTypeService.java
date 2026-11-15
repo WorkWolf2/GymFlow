@@ -1,0 +1,106 @@
+package com.minegolem.backend.service;
+
+import com.minegolem.backend.domain.entity.SubscriptionType;
+import com.minegolem.backend.domain.enums.SubscriptionTypeEnum;
+import com.minegolem.backend.dto.request.SubscriptionTypeRequest;
+import com.minegolem.backend.dto.response.SubscriptionTypeResponse;
+import com.minegolem.backend.exception.ResourceNotFoundException;
+import com.minegolem.backend.repository.GymRepository;
+import com.minegolem.backend.repository.SubscriptionTypeRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class SubscriptionTypeService {
+
+    private final SubscriptionTypeRepository subscriptionTypeRepository;
+    private final GymRepository gymRepository;
+    private final RealtimeEventService realtimeEventService;
+
+    @Transactional(readOnly = true)
+    @Cacheable(value = "subscriptionTypes", key = "#gymId.toString() + '-' + (#type != null ? #type.name() : 'ALL')")
+    public List<SubscriptionTypeResponse> list(UUID gymId, SubscriptionTypeEnum type) {
+        log.debug("Fetching subscription types from DB for gymId={} and type={}", gymId, type);
+        return (type != null
+            ? subscriptionTypeRepository.findByGymIdAndTypeAndActiveTrueOrderByNameAsc(gymId, type)
+            : subscriptionTypeRepository.findByGymIdAndActiveTrueOrderByNameAsc(gymId))
+            .stream()
+            .map(SubscriptionTypeResponse::from)
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
+    @Cacheable(value = "subscriptionType", key = "#id.toString()")
+    public SubscriptionTypeResponse getById(UUID id, UUID gymId) {
+        log.debug("Fetching subscription type from DB for id={} and gymId={}", id, gymId);
+        return SubscriptionTypeResponse.from(findOwned(id, gymId));
+    }
+
+    @Transactional
+    @Caching(evict = {
+        @CacheEvict(value = "subscriptionTypes", allEntries = true),
+        @CacheEvict(value = "subscriptionType", allEntries = true)
+    })
+    public SubscriptionTypeResponse create(UUID gymId, SubscriptionTypeRequest request) {
+        SubscriptionType type = new SubscriptionType();
+        type.setGym(gymRepository.findById(gymId).orElseThrow());
+        apply(type, request);
+        SubscriptionType saved = subscriptionTypeRepository.save(type);
+        realtimeEventService.publish(gymId, "SUBSCRIPTION_TYPE", "CREATED", saved.getId());
+        return SubscriptionTypeResponse.from(saved);
+    }
+
+    @Transactional
+    @Caching(evict = {
+        @CacheEvict(value = "subscriptionTypes", allEntries = true),
+        @CacheEvict(value = "subscriptionType", allEntries = true)
+    })
+    public SubscriptionTypeResponse update(UUID id, UUID gymId, SubscriptionTypeRequest request) {
+        SubscriptionType type = findOwned(id, gymId);
+        apply(type, request);
+        SubscriptionType saved = subscriptionTypeRepository.save(type);
+        realtimeEventService.publish(gymId, "SUBSCRIPTION_TYPE", "UPDATED", saved.getId());
+        return SubscriptionTypeResponse.from(saved);
+    }
+
+    @Transactional
+    @Caching(evict = {
+        @CacheEvict(value = "subscriptionTypes", allEntries = true),
+        @CacheEvict(value = "subscriptionType", allEntries = true)
+    })
+    public void delete(UUID id, UUID gymId) {
+        SubscriptionType type = findOwned(id, gymId);
+        type.setActive(false);
+        subscriptionTypeRepository.save(type);
+        realtimeEventService.publish(gymId, "SUBSCRIPTION_TYPE", "DELETED", id);
+    }
+
+    @Transactional(readOnly = true)
+    public SubscriptionType findOwned(UUID id, UUID gymId) {
+        return subscriptionTypeRepository.findByIdAndGymId(id, gymId)
+            .orElseThrow(() -> ResourceNotFoundException.of("SubscriptionType", id));
+    }
+
+    private void apply(SubscriptionType type, SubscriptionTypeRequest request) {
+        type.setName(request.name());
+        type.setType(request.type() != null ? request.type() : SubscriptionTypeEnum.ABBONAMENTO);
+        type.setBasePrice(request.defaultPrice() != null ? request.defaultPrice() : BigDecimal.ZERO);
+        type.setValidityDays(request.validityDays());
+        type.setForcedExpiry(request.forcedExpiry());
+        type.setTotalEntries(request.totalEntries());
+        type.setDescription(request.description());
+        type.setColor(request.color() != null && !request.color().isBlank() ? request.color() : "#6366f1");
+        type.setActive(request.active() == null || request.active());
+    }
+}

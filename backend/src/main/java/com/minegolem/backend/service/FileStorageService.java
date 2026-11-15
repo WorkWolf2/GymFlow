@@ -8,6 +8,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 import java.io.InputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -15,6 +17,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.security.MessageDigest;
+import java.time.Duration;
+import java.util.Base64;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
@@ -30,6 +35,9 @@ public class FileStorageService {
 
     @Value("${storage.local.dir:uploads}")
     private String localDir;
+
+    @Value("${jwt.secret:gymsaas-super-secret-key-change-in-production-minimum-256-bits}")
+    private String hmacSecret;
 
     public String store(MultipartFile file, String prefix) {
         String ext = getExtension(file.getOriginalFilename());
@@ -102,10 +110,46 @@ public class FileStorageService {
     }
 
     public String getPresignedUrl(String objectName) {
+        return getPresignedUrl(objectName, Duration.ofMinutes(15));
+    }
+
+    public String getPresignedUrl(String objectName, Duration validity) {
         if (objectName == null || objectName.isBlank()) {
             return null;
         }
-        return "/api/files/download?path=" + URLEncoder.encode(objectName, StandardCharsets.UTF_8);
+        long expires = System.currentTimeMillis() + validity.toMillis();
+        String signature = calculateHmac(objectName, expires);
+        return "/api/files/download?path=" + URLEncoder.encode(objectName, StandardCharsets.UTF_8)
+            + "&expires=" + expires
+            + "&sig=" + signature;
+    }
+
+    public boolean isPresignedSignatureValid(String objectName, long expires, String signature) {
+        if (objectName == null || signature == null || signature.isBlank()) {
+            return false;
+        }
+        if (System.currentTimeMillis() > expires) {
+            log.debug("Presigned URL expired for object: {} (expires: {}, now: {})", objectName, expires, System.currentTimeMillis());
+            return false;
+        }
+        String expectedSignature = calculateHmac(objectName, expires);
+        return MessageDigest.isEqual(
+            expectedSignature.getBytes(StandardCharsets.UTF_8),
+            signature.getBytes(StandardCharsets.UTF_8)
+        );
+    }
+
+    private String calculateHmac(String objectName, long expires) {
+        try {
+            Mac hmac = Mac.getInstance("HmacSHA256");
+            SecretKeySpec secretKey = new SecretKeySpec(hmacSecret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+            hmac.init(secretKey);
+            String payload = objectName + ":" + expires;
+            byte[] rawHmac = hmac.doFinal(payload.getBytes(StandardCharsets.UTF_8));
+            return Base64.getUrlEncoder().withoutPadding().encodeToString(rawHmac);
+        } catch (Exception e) {
+            throw new RuntimeException("Errore durante il calcolo dell'HMAC per presigned URL", e);
+        }
     }
 
     public InputStream get(String objectName) {

@@ -396,9 +396,10 @@
                         a.remove();
                         window.URL.revokeObjectURL(downloadUrl);
                         $('#export-pdf-modal').addClass('hidden');
+                        showToast('PDF esportato con successo');
                     })
                     .catch(error => {
-                        alert('Errore durante il download del PDF');
+                        showToast('Errore durante il download del PDF', 'error');
                         console.error('Error downloading PDF:', error);
                     })
                     .finally(() => {
@@ -453,13 +454,14 @@
                         data: JSON.stringify(req),
                         success: function() {
                             $('.close-modal').click();
+                            showToast(isExpense ? 'Uscita registrata con successo' : 'Incasso registrato con successo');
                             loadPayments();
                         },
                         error: function(xhr) {
                             const msg = xhr.responseJSON && xhr.responseJSON.detail
                                 ? xhr.responseJSON.detail
                                 : 'Errore durante il salvataggio.';
-                            alert(msg);
+                            showToast(msg, 'error');
                         },
                         complete: function() {
                             $('#submit-payment-btn')
@@ -470,14 +472,26 @@
                 });
 
                 $(document).on('click', '.disable-btn', function() {
-                    if (confirm('Eliminare questa transazione? Verrà rimossa dai conteggi.')) {
-                        const id = $(this).data('id');
+                    const id = $(this).data('id');
+                    showConfirm({
+                        title: 'Eliminare questa transazione?',
+                        text: 'Verrà rimossa dai conteggi.',
+                        confirmButtonText: 'Sì, elimina',
+                        cancelButtonText: 'Annulla'
+                    }).then(confirmed => {
+                        if (!confirmed) return;
                         $.ajax({
                             url: '/api/payments/' + id,
                             type: 'DELETE',
-                            success: loadPayments
+                            success: function() {
+                                showToast('Transazione eliminata');
+                                loadPayments();
+                            },
+                            error: function() {
+                                showToast('Errore durante l\'eliminazione della transazione', 'error');
+                            }
                         });
-                    }
+                    });
                 });
             });
         </script>

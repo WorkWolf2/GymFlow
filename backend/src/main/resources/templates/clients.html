@@ -519,15 +519,24 @@
                 // Delete logic
                 $(document).on('click', '.delete-btn', function() {
                     const id = $(this).data('id');
-                    if (confirm("Disattivare questo cliente?")) {
+                    showConfirm({
+                        title: 'Disattivare questo cliente?',
+                        confirmButtonText: 'Sì, disattiva',
+                        cancelButtonText: 'Annulla'
+                    }).then(confirmed => {
+                        if (!confirmed) return;
                         $.ajax({
                             url: `/api/users/${id}`,
                             type: 'DELETE',
                             success: function() {
+                                showToast('Cliente disattivato con successo');
                                 loadClients();
+                            },
+                            error: function() {
+                                showToast('Errore durante la disattivazione del cliente', 'error');
                             }
                         });
-                    }
+                    });
                 });
 
                 // Remove NFC tag logic
@@ -537,18 +546,25 @@
                     const id = $(this).data('id');
                     const name = $(this).data('name');
                     const nfc = $(this).data('nfc');
-                    if (confirm(`Sei sicuro di voler cancellare e dissociare il tag NFC (${nfc}) per il cliente ${name}?`)) {
+                    showConfirm({
+                        title: 'Dissociare tag NFC?',
+                        text: `Sei sicuro di voler cancellare e dissociare il tag NFC (${nfc}) per il cliente ${name}?`,
+                        confirmButtonText: 'Sì, dissocia',
+                        cancelButtonText: 'Annulla'
+                    }).then(confirmed => {
+                        if (!confirmed) return;
                         $.ajax({
                             url: `/api/nfc/user/${id}`,
                             type: 'DELETE',
                             success: function() {
+                                showToast('Tag NFC dissociato con successo');
                                 loadClients();
                             },
                             error: function() {
-                                alert('Errore durante la cancellazione del tag NFC');
+                                showToast('Errore durante la cancellazione del tag NFC', 'error');
                             }
                         });
-                    }
+                    });
                 });
             });
         </script>

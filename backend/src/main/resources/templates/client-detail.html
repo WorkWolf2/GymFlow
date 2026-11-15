@@ -117,21 +117,37 @@
         <div id="client-data" class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <!-- Abbonamenti -->
             <div class="card overflow-hidden flex flex-col mb-5">
-                <div class="px-5 py-4 border-b border-surface-border">
+                <div class="px-5 py-4 border-b border-surface-border flex items-center justify-between">
                     <h2 class="font-medium text-foreground">Stato Abbonamenti</h2>
+                    <span id="sub-count-badge" class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-surface-active text-foreground-muted border border-surface-border hidden"></span>
                 </div>
-                <div id="sub-list" class="divide-y divide-surface-border flex-1">
+                <div id="sub-list" class="divide-y divide-surface-border flex-1 max-h-[380px] overflow-y-auto">
                     <p class="px-5 py-6 text-sm text-foreground-subtle text-center">Nessun abbonamento attivo</p>
+                </div>
+                <div id="sub-load-more-container" class="p-2.5 border-t border-surface-border text-center bg-surface-hover/10 hidden">
+                    <button type="button" id="sub-load-more-btn" class="btn-ghost text-xs text-accent hover:text-accent-hover font-medium px-4 py-1.5 rounded-lg border border-accent/20 hover:bg-accent/10 transition-colors inline-flex items-center gap-1.5">
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                        <span>Carica altri abbonamenti</span>
+                        <span id="sub-load-more-count" class="text-foreground-muted"></span>
+                    </button>
                 </div>
             </div>
 
             <!-- Storico Pagamenti -->
             <div class="card overflow-hidden flex flex-col mb-5">
-                <div class="px-5 py-4 border-b border-surface-border">
+                <div class="px-5 py-4 border-b border-surface-border flex items-center justify-between">
                     <h2 class="font-medium text-foreground">Storico Pagamenti</h2>
+                    <span id="payment-count-badge" class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-surface-active text-foreground-muted border border-surface-border hidden"></span>
                 </div>
-                <div id="payment-list" class="divide-y divide-surface-border flex-1 h-[300px] overflow-y-auto">
+                <div id="payment-list" class="divide-y divide-surface-border flex-1 max-h-[380px] overflow-y-auto">
                     <p class="px-5 py-6 text-sm text-foreground-subtle text-center">Nessun pagamento registrato</p>
+                </div>
+                <div id="payment-load-more-container" class="p-2.5 border-t border-surface-border text-center bg-surface-hover/10 hidden">
+                    <button type="button" id="payment-load-more-btn" class="btn-ghost text-xs text-accent hover:text-accent-hover font-medium px-4 py-1.5 rounded-lg border border-accent/20 hover:bg-accent/10 transition-colors inline-flex items-center gap-1.5">
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                        <span>Carica altri pagamenti</span>
+                        <span id="payment-load-more-count" class="text-foreground-muted"></span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -204,9 +220,19 @@
 
                     <!-- Storico Accessi Recenti -->
                     <div>
-                        <span class="text-xs text-foreground-muted block font-medium mb-2 uppercase tracking-wider">Storico ingressi recenti</span>
-                        <div id="recent-user-accesses" class="divide-y divide-surface-border rounded-lg border border-surface-border max-h-[160px] overflow-y-auto text-xs">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs text-foreground-muted block font-medium uppercase tracking-wider">Storico ingressi</span>
+                            <span id="access-count-badge" class="text-xs text-foreground-muted font-medium"></span>
+                        </div>
+                        <div id="recent-user-accesses" class="divide-y divide-surface-border rounded-lg border border-surface-border max-h-[190px] overflow-y-auto text-xs">
                             <p class="p-3 text-center text-foreground-subtle">Caricamento ingressi...</p>
+                        </div>
+                        <div id="access-load-more-container" class="mt-2 text-center hidden">
+                            <button type="button" id="access-load-more-btn" class="btn-ghost text-xs text-accent hover:text-accent-hover font-medium px-3 py-1 rounded-md border border-accent/20 hover:bg-accent/10 transition-colors inline-flex items-center gap-1">
+                                <i data-lucide="chevron-down" class="w-3 h-3"></i>
+                                <span>Carica altri ingressi</span>
+                                <span id="access-load-more-count" class="text-foreground-muted"></span>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -1223,8 +1249,8 @@
                 $('#dossier-note-form').submit(function(e) {
                     e.preventDefault();
                     dossierApi('/notes', { type: 'POST', contentType: 'application/json', data: JSON.stringify({ content: $('#dossier-note-content').val() }) })
-                        .done(function() { $('#dossier-note-form')[0].reset(); loadDossierNotes(); })
-                        .fail(function(xhr) { alert(xhr.responseJSON?.detail || 'Impossibile salvare la nota'); });
+                        .done(function() { $('#dossier-note-form')[0].reset(); loadDossierNotes(); showToast('Nota salvata con successo'); })
+                        .fail(function(xhr) { showToast(xhr.responseJSON?.detail || 'Impossibile salvare la nota', 'error'); });
                 });
 
                 $('#dossier-document-form').submit(function(e) {
@@ -1234,18 +1260,40 @@
                     fd.append('name', $('#dossier-document-name').val());
                     fd.append('description', $('#dossier-document-description').val());
                     dossierApi('/documents', { type: 'POST', data: fd, processData: false, contentType: false })
-                        .done(function() { $('#dossier-document-form')[0].reset(); loadDossierDocuments(); })
-                        .fail(function(xhr) { alert(xhr.responseJSON?.detail || 'Impossibile caricare il documento'); });
+                        .done(function() { $('#dossier-document-form')[0].reset(); loadDossierDocuments(); showToast('Documento caricato con successo'); })
+                        .fail(function(xhr) { showToast(xhr.responseJSON?.detail || 'Impossibile caricare il documento', 'error'); });
                 });
 
                 $(document).on('click', '.delete-dossier-note', function() {
-                    if (!confirm('Eliminare questa nota?')) return;
-                    dossierApi('/notes/' + $(this).data('id'), { type: 'DELETE' }).done(loadDossierNotes);
+                    const id = $(this).data('id');
+                    showConfirm({
+                        title: 'Eliminare questa nota?',
+                        confirmButtonText: 'Sì, elimina',
+                        cancelButtonText: 'Annulla'
+                    }).then(confirmed => {
+                        if (confirmed) {
+                            dossierApi('/notes/' + id, { type: 'DELETE' }).done(function() {
+                                showToast('Nota eliminata');
+                                loadDossierNotes();
+                            });
+                        }
+                    });
                 });
 
                 $(document).on('click', '.delete-dossier-document', function() {
-                    if (!confirm('Eliminare questo documento?')) return;
-                    dossierApi('/documents/' + $(this).data('id'), { type: 'DELETE' }).done(loadDossierDocuments);
+                    const id = $(this).data('id');
+                    showConfirm({
+                        title: 'Eliminare questo documento?',
+                        confirmButtonText: 'Sì, elimina',
+                        cancelButtonText: 'Annulla'
+                    }).then(confirmed => {
+                        if (confirmed) {
+                            dossierApi('/documents/' + id, { type: 'DELETE' }).done(function() {
+                                showToast('Documento eliminato');
+                                loadDossierDocuments();
+                            });
+                        }
+                    });
                 });
 
                 let provincesLoaded = FiscalCode.loadProvinceSelect('#edit-birth-province');
@@ -1259,7 +1307,13 @@
                     $('#new-sub-btn').addClass('hidden');
                 }
 
+                const PAGE_SIZE = 10;
                 let currentSubscriptions = [];
+                let subDisplayLimit = PAGE_SIZE;
+                let currentPayments = [];
+                let paymentDisplayLimit = PAGE_SIZE;
+                let currentAccesses = [];
+                let accessDisplayLimit = PAGE_SIZE;
                 let currentUser = null;
 
                 const refreshFiscalCode = FiscalCode.bindAutofill('#edit-fiscal-code', {
@@ -1484,38 +1538,66 @@
                                 });
                             }
 
-                            // Fetch user's recent access logs
+                            // Fetch user's access logs with pagination
                             $.ajax({
                                 url: '/api/accesses/user/' + clientId,
                                 type: 'GET',
                                 success: function (accesses) {
-                                    const list = $('#recent-user-accesses').empty();
-                                    if (!accesses || accesses.length === 0) {
-                                        list.html('<p class="p-3 text-center text-foreground-subtle">Nessun ingresso registrato</p>');
-                                        return;
-                                    }
-                                    accesses.slice(0, 10).forEach(function (acc) {
-                                        const dt = acc.accessTime ? acc.accessTime.replace('T', ' ').substring(0, 16) : '—';
-                                        const statusBadge = acc.granted
-                                            ? '<span class="text-emerald-400 font-medium flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3 h-3"></i> Consentito</span>'
-                                            : '<span class="text-rose-400 font-medium flex items-center gap-1"><i data-lucide="x-circle" class="w-3 h-3"></i> Negato</span>';
-
-                                        list.append(`
-                                            <div class="px-3 py-2 flex items-center justify-between hover:bg-surface-hover/60 transition-colors">
-                                                <div class="flex items-center gap-2">
-                                                    <i data-lucide="log-in" class="w-3.5 h-3.5 text-foreground-muted"></i>
-                                                    <span class="font-mono text-foreground">${dt}</span>
-                                                </div>
-                                                <div>${statusBadge}</div>
-                                            </div>
-                                        `);
-                                    });
-                                    if (window.lucide) lucide.createIcons();
+                                    currentAccesses = accesses || [];
+                                    renderAccessesList();
                                 }
                             });
                         }
                     });
                 }
+
+                function renderAccessRow(acc) {
+                    const dt = acc.accessTime ? acc.accessTime.replace('T', ' ').substring(0, 16) : '—';
+                    const statusBadge = acc.granted
+                        ? '<span class="text-emerald-400 font-medium flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3 h-3"></i> Consentito</span>'
+                        : '<span class="text-rose-400 font-medium flex items-center gap-1"><i data-lucide="x-circle" class="w-3 h-3"></i> Negato</span>';
+
+                    return `
+                        <div class="px-3 py-2 flex items-center justify-between hover:bg-surface-hover/60 transition-colors">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="log-in" class="w-3.5 h-3.5 text-foreground-muted"></i>
+                                <span class="font-mono text-foreground">${dt}</span>
+                            </div>
+                            <div>${statusBadge}</div>
+                        </div>
+                    `;
+                }
+
+                function renderAccessesList() {
+                    const list = $('#recent-user-accesses').empty();
+                    if (!currentAccesses || currentAccesses.length === 0) {
+                        list.html('<p class="p-3 text-center text-foreground-subtle">Nessun ingresso registrato</p>');
+                        $('#access-load-more-container').addClass('hidden');
+                        $('#access-count-badge').text('');
+                        return;
+                    }
+
+                    const visibleAccesses = currentAccesses.slice(0, accessDisplayLimit);
+                    visibleAccesses.forEach(function (acc) {
+                        list.append(renderAccessRow(acc));
+                    });
+
+                    if (window.lucide) lucide.createIcons();
+
+                    if (currentAccesses.length > accessDisplayLimit) {
+                        $('#access-load-more-count').text(`(${visibleAccesses.length} di ${currentAccesses.length})`);
+                        $('#access-load-more-container').removeClass('hidden');
+                    } else {
+                        $('#access-load-more-container').addClass('hidden');
+                    }
+
+                    $('#access-count-badge').text(`${currentAccesses.length} totali`);
+                }
+
+                $(document).on('click', '#access-load-more-btn', function () {
+                    accessDisplayLimit += PAGE_SIZE;
+                    renderAccessesList();
+                });
 
                 function renderDocuments(user) {
                     const list = $('#docs-list');
@@ -1555,6 +1637,198 @@
                     if (window.lucide) lucide.createIcons();
                 }
 
+                function renderSubscriptionRow(s) {
+                    const end = formatDate(s.endDate);
+                    const activeClass =
+                        new Date(s.endDate) >= new Date()
+                            ? 'text-success'
+                            : 'text-danger';
+                    const subType = s.subscriptionType || {};
+                    const color = subType.color || '#6366f1';
+                    let typeTag = '';
+                    if (subType.type === 'PACCHETTO') {
+                        let entriesBadge = '';
+                        if (s.remainingEntries !== null && s.remainingEntries !== undefined) {
+                            if (s.remainingEntries <= 0) {
+                                entriesBadge = `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-danger/15 text-danger border border-danger/30">0/${s.totalEntries || 0} ingressi (Esaurito)</span>`;
+                            } else {
+                                entriesBadge = `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-accent/15 text-accent border border-accent/30">${s.remainingEntries}/${s.totalEntries || '?'} ingressi</span>`;
+                            }
+                        }
+                        typeTag = `<span class="inline-flex items-center px-2 py-0.2 rounded text-[10px] font-semibold border" style="background-color: ${color}20; color: ${color}; border-color: ${color}40;">Pacchetto</span> ${entriesBadge}`;
+                    } else if (subType.type === 'ASSICURAZIONE') {
+                        typeTag = `<span class="inline-flex items-center px-2 py-0.2 rounded text-[10px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">Assicurazione</span>`;
+                    }
+
+                    let suspensionBadge = '';
+                    if (s.suspended) {
+                        suspensionBadge = `
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20" title="Accesso attualmente sospeso">
+                                <i data-lucide="pause-circle" class="w-3 h-3"></i>
+                                Sospeso Stop&amp;Go: ${formatDate(s.suspendedFrom)} &rarr; ${formatDate(s.suspendedTo)}
+                            </span>
+                        `;
+                    } else if (s.stopAndGoApplied) {
+                        suspensionBadge = `
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-surface-active text-foreground-muted border border-surface-border" title="Stop&Go già usufruito">
+                                <i data-lucide="check-check" class="w-3 h-3"></i>
+                                Stop&amp;Go applicato
+                            </span>
+                        `;
+                    }
+
+                    let stopGoBtn = '';
+                    if (s.canApplyStopAndGo) {
+                        stopGoBtn = `
+                            <button type="button"
+                                class="apply-stop-go-btn shrink-0 btn-ghost text-xs text-accent border border-accent/40 hover:bg-accent/10 px-2 py-1 rounded-md flex items-center gap-1 transition-colors"
+                                data-id="${s.id}"
+                                data-name="${subType.name}"
+                                title="Sospendi 1 mese e proroga scadenza di 1 mese (9,90 €)">
+                                <i data-lucide="pause" class="w-3 h-3"></i>
+                                Stop&amp;Go (9,90 €)
+                            </button>
+                        `;
+                    }
+
+                    return `
+                        <div class="px-5 py-3 flex items-center justify-between gap-3 group hover:bg-surface-hover/30 transition-colors">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <span class="w-3.5 h-3.5 rounded-[4px] shrink-0 border border-white/10 shadow-sm inline-block" style="background-color: ${color};"></span>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <p class="text-sm font-medium text-foreground">${subType.name}</p>
+                                        ${typeTag}
+                                        ${suspensionBadge}
+                                    </div>
+                                    <p class="text-xs text-foreground-muted">
+                                        Scade il
+                                        <span class="${activeClass} font-medium">${end}</span>
+                                        ${subType.type === 'PACCHETTO' && s.remainingEntries !== null && s.remainingEntries <= 0 ? '&bull; <span class="text-danger font-semibold">Pacchetto Esaurito</span>' : ''}
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                ${canWriteSub ? stopGoBtn : ''}
+                                <button type="button"
+                                    class="view-receipt-btn shrink-0 p-1.5 rounded hover:bg-surface-active text-foreground-muted hover:text-accent transition-colors"
+                                    data-id="${s.id}"
+                                    data-receipt-id="${s.receiptId || ''}"
+                                    title="Visualizza / Stampa Ricevuta ASD">
+                                    <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                                </button>
+                                ${canWriteSub ? `
+                                <button type="button"
+                                    class="edit-sub-btn shrink-0 p-1.5 rounded hover:bg-surface-active text-foreground-muted hover:text-accent transition-colors"
+                                    data-id="${s.id}"
+                                    title="Modifica abbonamento">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button type="button"
+                                    class="delete-sub-btn shrink-0 p-1.5 rounded hover:bg-danger-bg text-foreground-muted hover:text-danger transition-colors"
+                                    data-id="${s.id}"
+                                    title="Rimuovi abbonamento">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                function renderSubscriptionsList() {
+                    const list = $('#sub-list');
+                    list.empty();
+
+                    if (!currentSubscriptions || currentSubscriptions.length === 0) {
+                        list.html(
+                            '<p class="px-5 py-6 text-sm text-foreground-subtle text-center">Nessun abbonamento registrato</p>'
+                        );
+                        $('#sub-load-more-container').addClass('hidden');
+                        $('#sub-count-badge').addClass('hidden');
+                        return;
+                    }
+
+                    const visibleSubs = currentSubscriptions.slice(0, subDisplayLimit);
+                    visibleSubs.forEach(function (s) {
+                        list.append(renderSubscriptionRow(s));
+                    });
+
+                    if (window.lucide) lucide.createIcons();
+
+                    if (currentSubscriptions.length > subDisplayLimit) {
+                        $('#sub-load-more-count').text(`(${visibleSubs.length} di ${currentSubscriptions.length})`);
+                        $('#sub-load-more-container').removeClass('hidden');
+                    } else {
+                        $('#sub-load-more-container').addClass('hidden');
+                    }
+
+                    $('#sub-count-badge').text(`${currentSubscriptions.length} totali`).removeClass('hidden');
+                }
+
+                $(document).on('click', '#sub-load-more-btn', function () {
+                    subDisplayLimit += PAGE_SIZE;
+                    renderSubscriptionsList();
+                });
+
+                function renderPaymentRow(p) {
+                    const isExpense = p.type === 'EXPENSE';
+                    const amountVal = typeof p.amount === 'number' ? p.amount : parseFloat(p.amount || 0);
+                    const amount = (isExpense ? '− ' : '') + new Intl.NumberFormat('it-IT', {
+                        style: 'currency',
+                        currency: 'EUR'
+                    }).format(Math.abs(amountVal));
+                    const amountClass = isExpense ? 'text-danger' : 'text-accent';
+                    const date = formatDate(p.paymentDate);
+
+                    return `
+                        <div class="px-5 py-3 flex items-center justify-between hover:bg-surface-hover/30 transition-colors">
+                            <div>
+                                <p class="text-sm font-medium ${amountClass}">${amount}</p>
+                                <p class="text-xs text-foreground-muted">
+                                    ${date} - ${p.method}${isExpense ? ' · Uscita' : ''}
+                                </p>
+                            </div>
+                            <div class="text-xs text-foreground-muted text-right">
+                                ${p.notes || ''}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                function renderPaymentsList() {
+                    const list = $('#payment-list');
+                    list.empty();
+
+                    if (!currentPayments || currentPayments.length === 0) {
+                        list.html(
+                            '<p class="px-5 py-6 text-sm text-foreground-subtle text-center">Nessun pagamento registrato</p>'
+                        );
+                        $('#payment-load-more-container').addClass('hidden');
+                        $('#payment-count-badge').addClass('hidden');
+                        return;
+                    }
+
+                    const visiblePayments = currentPayments.slice(0, paymentDisplayLimit);
+                    visiblePayments.forEach(function (p) {
+                        list.append(renderPaymentRow(p));
+                    });
+
+                    if (currentPayments.length > paymentDisplayLimit) {
+                        $('#payment-load-more-count').text(`(${visiblePayments.length} di ${currentPayments.length})`);
+                        $('#payment-load-more-container').removeClass('hidden');
+                    } else {
+                        $('#payment-load-more-container').addClass('hidden');
+                    }
+
+                    $('#payment-count-badge').text(`${currentPayments.length} totali`).removeClass('hidden');
+                }
+
+                $(document).on('click', '#payment-load-more-btn', function () {
+                    paymentDisplayLimit += PAGE_SIZE;
+                    renderPaymentsList();
+                });
+
                 function loadData() {
                     // Abbonamenti
                     $.ajax({
@@ -1562,115 +1836,7 @@
                         type: 'GET',
                         success: function (subs) {
                             currentSubscriptions = subs || [];
-                            const list = $('#sub-list');
-                            list.empty();
-
-                            if (subs.length === 0) {
-                                list.html(
-                                    '<p class="px-5 py-6 text-sm text-foreground-subtle text-center">Nessun abbonamento registrato</p>'
-                                );
-                                return;
-                            }
-
-                            subs.forEach(function (s) {
-                                const end = formatDate(s.endDate);
-                                const activeClass =
-                                    new Date(s.endDate) >= new Date()
-                                        ? 'text-success'
-                                        : 'text-danger';
-                                const subType = s.subscriptionType || {};
-                                const color = subType.color || '#6366f1';
-                                let typeTag = '';
-                                if (subType.type === 'PACCHETTO') {
-                                    let entriesBadge = '';
-                                    if (s.remainingEntries !== null && s.remainingEntries !== undefined) {
-                                        if (s.remainingEntries <= 0) {
-                                            entriesBadge = `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-danger/15 text-danger border border-danger/30">0/${s.totalEntries || 0} ingressi (Esaurito)</span>`;
-                                        } else {
-                                            entriesBadge = `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-accent/15 text-accent border border-accent/30">${s.remainingEntries}/${s.totalEntries || '?'} ingressi</span>`;
-                                        }
-                                    }
-                                    typeTag = `<span class="inline-flex items-center px-2 py-0.2 rounded text-[10px] font-semibold border" style="background-color: ${color}20; color: ${color}; border-color: ${color}40;">Pacchetto</span> ${entriesBadge}`;
-                                } else if (subType.type === 'ASSICURAZIONE') {
-                                    typeTag = `<span class="inline-flex items-center px-2 py-0.2 rounded text-[10px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">Assicurazione</span>`;
-                                }
-
-                                let suspensionBadge = '';
-                                if (s.suspended) {
-                                    suspensionBadge = `
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20" title="Accesso attualmente sospeso">
-                                            <i data-lucide="pause-circle" class="w-3 h-3"></i>
-                                            Sospeso Stop&amp;Go: ${formatDate(s.suspendedFrom)} &rarr; ${formatDate(s.suspendedTo)}
-                                        </span>
-                                    `;
-                                } else if (s.stopAndGoApplied) {
-                                    suspensionBadge = `
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-surface-active text-foreground-muted border border-surface-border" title="Stop&Go già usufruito">
-                                            <i data-lucide="check-check" class="w-3 h-3"></i>
-                                            Stop&amp;Go applicato
-                                        </span>
-                                    `;
-                                }
-
-                                let stopGoBtn = '';
-                                if (s.canApplyStopAndGo) {
-                                    stopGoBtn = `
-                                        <button type="button"
-                                            class="apply-stop-go-btn shrink-0 btn-ghost text-xs text-accent border border-accent/40 hover:bg-accent/10 px-2 py-1 rounded-md flex items-center gap-1 transition-colors"
-                                            data-id="${s.id}"
-                                            data-name="${subType.name}"
-                                            title="Sospendi 1 mese e proroga scadenza di 1 mese (9,90 €)">
-                                            <i data-lucide="pause" class="w-3 h-3"></i>
-                                            Stop&amp;Go (9,90 €)
-                                        </button>
-                                    `;
-                                }
-
-                                list.append(`
-                                    <div class="px-5 py-3 flex items-center justify-between gap-3 group hover:bg-surface-hover/30 transition-colors">
-                                        <div class="flex items-center gap-3 min-w-0">
-                                            <span class="w-3.5 h-3.5 rounded-[4px] shrink-0 border border-white/10 shadow-sm inline-block" style="background-color: ${color};"></span>
-                                            <div class="min-w-0">
-                                                <div class="flex items-center gap-2 flex-wrap">
-                                                    <p class="text-sm font-medium text-foreground">${subType.name}</p>
-                                                    ${typeTag}
-                                                    ${suspensionBadge}
-                                                </div>
-                                                <p class="text-xs text-foreground-muted">
-                                                    Scade il
-                                                    <span class="${activeClass} font-medium">${end}</span>
-                                                    ${subType.type === 'PACCHETTO' && s.remainingEntries !== null && s.remainingEntries <= 0 ? '&bull; <span class="text-danger font-semibold">Pacchetto Esaurito</span>' : ''}
-                                                </p>
-                                            </div>
-                                        </div>
-                                        <div class="flex items-center gap-2 shrink-0">
-                                            ${canWriteSub ? stopGoBtn : ''}
-                                            <button type="button"
-                                                class="view-receipt-btn shrink-0 p-1.5 rounded hover:bg-surface-active text-foreground-muted hover:text-accent transition-colors"
-                                                data-id="${s.id}"
-                                                data-receipt-id="${s.receiptId || ''}"
-                                                title="Visualizza / Stampa Ricevuta ASD">
-                                                <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
-                                            </button>
-                                            ${canWriteSub ? `
-                                            <button type="button"
-                                                class="edit-sub-btn shrink-0 p-1.5 rounded hover:bg-surface-active text-foreground-muted hover:text-accent transition-colors"
-                                                data-id="${s.id}"
-                                                title="Modifica abbonamento">
-                                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                                            </button>
-                                            <button type="button"
-                                                class="delete-sub-btn shrink-0 p-1.5 rounded hover:bg-danger-bg text-foreground-muted hover:text-danger transition-colors"
-                                                data-id="${s.id}"
-                                                title="Rimuovi abbonamento">
-                                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                                            </button>
-                                            ` : ''}
-                                        </div>
-                                    </div>
-                                `);
-                            });
-                            if (window.lucide) lucide.createIcons();
+                            renderSubscriptionsList();
                         }
                     });
 
@@ -1679,41 +1845,8 @@
                         url: '/api/payments/user/' + clientId,
                         type: 'GET',
                         success: function (payments) {
-                            const list = $('#payment-list');
-                            list.empty();
-
-                            if (payments.length === 0) {
-                                list.html(
-                                    '<p class="px-5 py-6 text-sm text-foreground-subtle text-center">Nessun pagamento registrato</p>'
-                                );
-                                return;
-                            }
-
-                            payments.forEach(function (p) {
-                                const isExpense = p.type === 'EXPENSE';
-                                const amountVal = typeof p.amount === 'number' ? p.amount : parseFloat(p.amount || 0);
-                                const amount = (isExpense ? '− ' : '') + new Intl.NumberFormat('it-IT', {
-                                    style: 'currency',
-                                    currency: 'EUR'
-                                }).format(Math.abs(amountVal));
-                                const amountClass = isExpense ? 'text-danger' : 'text-accent';
-
-                                const date = formatDate(p.paymentDate);
-
-                                list.append(`
-                                    <div class="px-5 py-3 flex items-center justify-between">
-                                        <div>
-                                            <p class="text-sm font-medium ${amountClass}">${amount}</p>
-                                            <p class="text-xs text-foreground-muted">
-                                                ${date} - ${p.method}${isExpense ? ' · Uscita' : ''}
-                                            </p>
-                                        </div>
-                                        <div class="text-xs text-foreground-muted text-right">
-                                            ${p.notes || ''}
-                                        </div>
-                                    </div>
-                                `);
-                            });
+                            currentPayments = payments || [];
+                            renderPaymentsList();
                         }
                     });
 
@@ -1940,7 +2073,7 @@
                                     }
                                 } catch (err) {
                                     console.error('Errore durante la creazione dell\'assicurazione:', err);
-                                    alert('Abbonamento creato con successo, ma si è verificato un errore durante l\'aggiunta dell\'assicurazione.');
+                                    showToast('Abbonamento creato con successo, ma si è verificato un errore durante l\'aggiunta dell\'assicurazione.', 'warning');
                                 }
                             }
 
@@ -1957,7 +2090,7 @@
                             }
                         },
                         error: function () {
-                            alert('Errore durante la creazione dell\'abbonamento');
+                            showToast('Errore durante la creazione dell\'abbonamento', 'error');
                         },
                         complete: function () {
                             $('#submit-sub-btn')
@@ -1984,11 +2117,11 @@
                                 if (r && r.id) {
                                     openReceiptPopup(r.id);
                                 } else {
-                                    alert('Nessuna ricevuta trovata per questo abbonamento.');
+                                    showToast('Nessuna ricevuta trovata per questo abbonamento.', 'info');
                                 }
                             },
                             error: function() {
-                                alert('Nessuna ricevuta trovata per questo abbonamento.');
+                                showToast('Nessuna ricevuta trovata per questo abbonamento.', 'error');
                             }
                         });
                     }
@@ -2060,7 +2193,7 @@
                             loadUser();
                         },
                         error: function () {
-                            alert('Errore durante la rimozione dell\'abbonamento');
+                            showToast('Errore durante la rimozione dell\'abbonamento', 'error');
                         },
                         complete: function () {
                             btn.prop('disabled', false).html('<i data-lucide="trash-2" class="w-3.5 h-3.5"></i> <span id="confirm-delete-sub-btn-text">' +
@@ -2227,7 +2360,7 @@
 
                     const newDays = daysBetween(startStr, newEndStr);
                     if (newDays <= 0) {
-                        alert("La data di scadenza deve essere successiva alla data di inizio.");
+                        showToast("La data di scadenza deve essere successiva alla data di inizio.", "warning");
                         $(this).val(subPreviousEndDate || '');
                         return;
                     }
@@ -2478,7 +2611,7 @@
                             loadUser();
                         },
                         error: function (xhr) {
-                            alert(xhr.responseJSON?.message || xhr.responseJSON?.detail || 'Errore durante la modifica dell\'abbonamento');
+                            showToast(xhr.responseJSON?.message || xhr.responseJSON?.detail || 'Errore durante la modifica dell\'abbonamento', 'error');
                         },
                         complete: function () {
                             $('#submit-edit-sub-btn').prop('disabled', false).text('Salva Modifiche');
@@ -2552,10 +2685,11 @@
                         },
                         success: function (tag) {
                             $('#nfc-modal').addClass('hidden');
+                            showToast('Tag NFC assegnato con successo');
                             loadUser();
                         },
                         error: function () {
-                            alert('Errore durante l\'assegnazione del tag NFC');
+                            showToast('Errore durante l\'assegnazione del tag NFC', 'error');
                         },
                         complete: function () {
                             $('#submit-nfc-btn')
@@ -2567,22 +2701,28 @@
 
                 function deleteUserNfcTag() {
                     if (!currentUser || !currentUser.nfcTagUid) {
-                        alert('Nessun tag NFC associato a questo utente.');
+                        showToast('Nessun tag NFC associato a questo utente.', 'info');
                         return;
                     }
-                    if (!confirm('Sei sicuro di voler cancellare e dissociare il tag NFC (' + currentUser.nfcTagUid + ') da questo utente?')) {
-                        return;
-                    }
-                    $.ajax({
-                        url: '/api/nfc/user/' + clientId,
-                        type: 'DELETE',
-                        success: function () {
-                            $('#nfc-modal').addClass('hidden');
-                            loadUser();
-                        },
-                        error: function () {
-                            alert('Errore durante la cancellazione del tag NFC');
-                        }
+                    showConfirm({
+                        title: 'Dissociare tag NFC?',
+                        text: 'Sei sicuro di voler cancellare e dissociare il tag NFC (' + currentUser.nfcTagUid + ') da questo utente?',
+                        confirmButtonText: 'Sì, dissocia',
+                        cancelButtonText: 'Annulla'
+                    }).then(confirmed => {
+                        if (!confirmed) return;
+                        $.ajax({
+                            url: '/api/nfc/user/' + clientId,
+                            type: 'DELETE',
+                            success: function () {
+                                $('#nfc-modal').addClass('hidden');
+                                showToast('Tag NFC rimosso con successo');
+                                loadUser();
+                            },
+                            error: function () {
+                                showToast('Errore durante la cancellazione del tag NFC', 'error');
+                            }
+                        });
                     });
                 }
 
@@ -2603,7 +2743,10 @@
                     e.preventDefault();
                     const start = $('#voucher-start').val();
                     const end = $('#voucher-end').val();
-                    if (start && end && start > end) return alert('La data iniziale non può superare la data finale.');
+                    if (start && end && start > end) {
+                        showToast('La data iniziale non può superare la data finale.', 'warning');
+                        return;
+                    }
                     $('#submit-voucher-btn').prop('disabled', true).text('Salvataggio...');
                     $.ajax({
                         url: '/api/users/' + clientId + '/vouchers', type: 'POST', contentType: 'application/json',
@@ -2611,16 +2754,32 @@
                             name: $('#voucher-name').val() || null, code: $('#voucher-code').val() || null,
                             cost: $('#voucher-cost').val() || null, startDate: start || null, endDate: end || null
                         }),
-                        success: function () { $('#voucher-modal').addClass('hidden'); loadData(); },
-                        error: function (xhr) { alert(xhr.responseJSON?.detail || 'Impossibile salvare il voucher'); },
+                        success: function () {
+                            $('#voucher-modal').addClass('hidden');
+                            showToast('Voucher salvato con successo');
+                            loadData();
+                        },
+                        error: function (xhr) { showToast(xhr.responseJSON?.detail || 'Impossibile salvare il voucher', 'error'); },
                         complete: function () { $('#submit-voucher-btn').prop('disabled', false).text('Salva'); }
                     });
                 });
                 $(document).on('click', '.delete-voucher-btn', function () {
-                    if (!confirm('Eliminare questo voucher?')) return;
-                    $.ajax({
-                        url: '/api/vouchers/' + $(this).data('id'), type: 'DELETE', success: loadData,
-                        error: function () { alert('Impossibile eliminare il voucher'); }
+                    const id = $(this).data('id');
+                    showConfirm({
+                        title: 'Eliminare questo voucher?',
+                        confirmButtonText: 'Sì, elimina',
+                        cancelButtonText: 'Annulla'
+                    }).then(confirmed => {
+                        if (!confirmed) return;
+                        $.ajax({
+                            url: '/api/vouchers/' + id,
+                            type: 'DELETE',
+                            success: function() {
+                                showToast('Voucher eliminato');
+                                loadData();
+                            },
+                            error: function () { showToast('Impossibile eliminare il voucher', 'error'); }
+                        });
                     });
                 });
 
@@ -2662,7 +2821,7 @@
                     const notes = $('#cert-notes').val().trim();
 
                     if (!file && !expiry) {
-                        alert('Indica la data di scadenza oppure carica un file.');
+                        showToast('Indica la data di scadenza oppure carica un file.', 'warning');
                         return;
                     }
 
@@ -2682,13 +2841,14 @@
                         contentType: false,
                         success: function () {
                             $('#cert-modal').addClass('hidden');
+                            showToast('Certificato medico salvato con successo');
                             loadUser();
                         },
                         error: function (xhr) {
                             const msg = xhr.responseJSON && xhr.responseJSON.detail
                                 ? xhr.responseJSON.detail
                                 : 'Impossibile salvare il certificato';
-                            alert(msg);
+                            showToast(msg, 'error');
                         },
                         complete: function () {
                             $('#submit-cert-btn').prop('disabled', false).text('Salva');
@@ -2715,7 +2875,7 @@
                     const back = $('#doc-back-file')[0].files[0];
 
                     if (!front && !back) {
-                        alert('Seleziona almeno un documento da caricare.');
+                        showToast('Seleziona almeno un documento da caricare.', 'warning');
                         return;
                     }
 
@@ -2733,10 +2893,11 @@
                         contentType: false,
                         success: function () {
                             $('#docs-modal').addClass('hidden');
+                            showToast('Documenti salvati con successo');
                             loadUser();
                         },
                         error: function () {
-                            alert('Impossibile salvare i documenti');
+                            showToast('Impossibile salvare i documenti', 'error');
                         },
                         complete: function () {
                             $('#submit-docs-btn').prop('disabled', false).text('Salva');
@@ -2779,7 +2940,7 @@
                             window.URL.revokeObjectURL(url);
                         })
                         .catch(function () {
-                            alert('Errore durante il download della scheda PDF');
+                            showToast('Errore durante il download della scheda PDF', 'error');
                         })
                         .finally(function () {
                             btn.prop('disabled', false).html(originalHtml);
@@ -2835,7 +2996,7 @@
                             loadUser();
                         },
                         error: function () {
-                            alert("Errore durante l'aggiornamento dei dati");
+                            showToast("Errore durante l'aggiornamento dei dati", "error");
                         },
                         complete: function () {
                             $('#submit-edit-btn')
@@ -2914,9 +3075,10 @@
                         success: function() {
                             $('#profile-edit-form').addClass('hidden');
                             $('#profile-view').removeClass('hidden');
+                            showToast('Profilo dossier salvato con successo');
                             loadDossierProfile();
                         },
-                        error: function() { alert('Errore nel salvataggio del profilo'); }
+                        error: function() { showToast('Errore nel salvataggio del profilo', 'error'); }
                     });
                 });
 
@@ -2978,9 +3140,10 @@
                         success: function() {
                             $('#assessment-edit-form').addClass('hidden');
                             $('#assessment-view').removeClass('hidden');
+                            showToast('Valutazione salvata con successo');
                             loadDossierAssessment();
                         },
-                        error: function() { alert('Errore nel salvataggio della valutazione'); }
+                        error: function() { showToast('Errore nel salvataggio della valutazione', 'error'); }
                     });
                 });
 
@@ -3104,13 +3267,22 @@
                 });
 
                 $(document).on('click', '.delete-monitoring-btn', function() {
-                    if (!confirm('Eliminare questo controllo dal dossier?')) return;
                     const id = $(this).data('id');
-                    $.ajax({
-                        url: '/api/users/' + clientId + '/dossier/progress/' + id,
-                        type: 'DELETE',
-                        success: function() { loadMonitoring(); },
-                        error: function() { alert('Errore nell\'eliminazione'); }
+                    showConfirm({
+                        title: 'Eliminare questo controllo?',
+                        confirmButtonText: 'Sì, elimina',
+                        cancelButtonText: 'Annulla'
+                    }).then(confirmed => {
+                        if (!confirmed) return;
+                        $.ajax({
+                            url: '/api/users/' + clientId + '/dossier/progress/' + id,
+                            type: 'DELETE',
+                            success: function() {
+                                showToast('Controllo eliminato');
+                                loadMonitoring();
+                            },
+                            error: function() { showToast('Errore nell\'eliminazione', 'error'); }
+                        });
                     });
                 });
 
@@ -3140,9 +3312,10 @@
                         url: url, type: method, data: fd, processData: false, contentType: false,
                         success: function() {
                             $('#monitoring-modal').addClass('hidden');
+                            showToast('Controllo salvato con successo');
                             loadMonitoring();
                         },
-                        error: function(xhr) { alert(xhr.responseJSON?.detail || 'Errore nel salvataggio'); },
+                        error: function(xhr) { showToast(xhr.responseJSON?.detail || 'Errore nel salvataggio', 'error'); },
                         complete: function() {
                             $('#submit-monitoring-btn').prop('disabled', false).html('<i data-lucide="save" class="w-4 h-4"></i> Salva Controllo');
                             if (window.lucide) lucide.createIcons();
@@ -3211,13 +3384,22 @@
                 $('.close-program-modal').click(function() { $('#program-modal').addClass('hidden'); });
 
                 $(document).on('click', '.delete-program-btn', function() {
-                    if (!confirm('Eliminare questa scheda dal dossier?')) return;
                     const id = $(this).data('id');
-                    $.ajax({
-                        url: '/api/users/' + clientId + '/dossier/programs/' + id,
-                        type: 'DELETE',
-                        success: function() { loadPrograms(); },
-                        error: function() { alert('Errore nell\'eliminazione'); }
+                    showConfirm({
+                        title: 'Eliminare questa scheda?',
+                        confirmButtonText: 'Sì, elimina',
+                        cancelButtonText: 'Annulla'
+                    }).then(confirmed => {
+                        if (!confirmed) return;
+                        $.ajax({
+                            url: '/api/users/' + clientId + '/dossier/programs/' + id,
+                            type: 'DELETE',
+                            success: function() {
+                                showToast('Scheda eliminata');
+                                loadPrograms();
+                            },
+                            error: function() { showToast('Errore nell\'eliminazione', 'error'); }
+                        });
                     });
                 });
 
@@ -3236,9 +3418,10 @@
                         type: 'POST', data: fd, processData: false, contentType: false,
                         success: function() {
                             $('#program-modal').addClass('hidden');
+                            showToast('Scheda salvata con successo');
                             loadPrograms();
                         },
-                        error: function(xhr) { alert(xhr.responseJSON?.detail || 'Errore nel salvataggio'); },
+                        error: function(xhr) { showToast(xhr.responseJSON?.detail || 'Errore nel salvataggio', 'error'); },
                         complete: function() {
                             $('#submit-program-btn').prop('disabled', false).html('<i data-lucide="save" class="w-4 h-4"></i> Salva Scheda');
                             if (window.lucide) lucide.createIcons();
@@ -3297,7 +3480,7 @@
                         window.URL.revokeObjectURL(blobUrl);
                     })
                     .catch(function(err) {
-                        alert(err.message || 'Errore durante il download del dossier PDF');
+                        showToast(err.message || 'Errore durante il download del dossier PDF', 'error');
                     })
                     .finally(function() {
                         btn.prop('disabled', false).html(originalHtml);
@@ -3353,11 +3536,12 @@
                         data: JSON.stringify(req),
                         success: function () {
                             $('#stop-go-modal').addClass('hidden');
+                            showToast('Stop&Go attivato con successo');
                             loadData();
                             loadUser();
                         },
                         error: function (xhr) {
-                            alert(xhr.responseJSON?.detail || 'Errore durante l\'attivazione di Stop&Go.');
+                            showToast(xhr.responseJSON?.detail || 'Errore durante l\'attivazione di Stop&Go.', 'error');
                         },
                         complete: function () {
                             $('#submit-stop-go-btn').prop('disabled', false).html('<i data-lucide="check" class="w-4 h-4"></i> Conferma ed Incassa 9,90 €');

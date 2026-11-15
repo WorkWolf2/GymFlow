@@ -1,5 +1,87 @@
 // main.js - Global jQuery functions and AJAX configurations
 
+// ==========================================
+// SweetAlert2 Global Toast & Confirm Helpers
+// ==========================================
+(function() {
+    function getToastInstance() {
+        if (typeof Swal === 'undefined') return null;
+        return Swal.mixin({
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3500,
+            timerProgressBar: true,
+            background: '#1b1b1d',
+            color: '#eeeeef',
+            customClass: {
+                popup: 'gymflow-toast'
+            },
+            didOpen: (toast) => {
+                toast.onmouseenter = Swal.stopTimer;
+                toast.onmouseleave = Swal.resumeTimer;
+            }
+        });
+    }
+
+    window.showToast = function(message, type = 'success') {
+        let icon = type;
+        if (type === 'danger' || type === 'error') {
+            icon = 'error';
+        } else if (type === 'warning') {
+            icon = 'warning';
+        } else if (type === 'info') {
+            icon = 'info';
+        } else {
+            icon = 'success';
+        }
+
+        if (typeof Swal !== 'undefined') {
+            const Toast = getToastInstance();
+            return Toast.fire({
+                icon: icon,
+                title: message
+            });
+        } else {
+            console.log(`[Toast ${type}]: ${message}`);
+        }
+    };
+
+    window.showConfirm = function(options) {
+        if (typeof options === 'string') {
+            options = { title: options };
+        }
+        options = options || {};
+        const isDanger = options.isDanger !== false;
+
+        if (typeof Swal !== 'undefined') {
+            return Swal.fire({
+                title: options.title || 'Sei sicuro?',
+                text: options.text || '',
+                icon: options.icon || (isDanger ? 'warning' : 'question'),
+                showCancelButton: true,
+                confirmButtonColor: options.confirmButtonColor || (isDanger ? '#ef4444' : '#e8c84a'),
+                cancelButtonColor: options.cancelButtonColor || '#2a2a35',
+                confirmButtonText: options.confirmButtonText || (isDanger ? 'Sì, elimina' : 'Sì, procedi'),
+                cancelButtonText: options.cancelButtonText || 'Annulla',
+                reverseButtons: true,
+                background: '#1b1b1d',
+                color: '#eeeeef',
+                customClass: {
+                    popup: 'gymflow-modal'
+                }
+            }).then(result => Boolean(result.isConfirmed));
+        } else {
+            return Promise.resolve(window.confirm(options.title || 'Sei sicuro?'));
+        }
+    };
+
+    // Override native window.alert to prevent blocking rendering and keep a modern UI
+    window.alert = function(message) {
+        window.showToast(message, 'info');
+    };
+})();
+
 $(document).ready(function() {
     // 1. AJAX Setup: Attach JWT token to every request automatically
     $.ajaxSetup({

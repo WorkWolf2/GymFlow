@@ -45,6 +45,7 @@ public class EmailNotificationService {
     private final SubscriptionRepository subscriptionRepository;
     private final MedicalCertificateRepository medicalCertificateRepository;
     private final EmailNotificationLogRepository emailNotificationLogRepository;
+    private final GymSettingsService gymSettingsService;
 
     @Scheduled(cron = "${notifications.expiration.cron:0 0 8 * * *}", zone = "${notifications.time-zone:Europe/Rome}")
     public void sendDailyExpirationNotices() {
@@ -185,9 +186,10 @@ public class EmailNotificationService {
     }
 
     private EmailTemplate resolveWelcomeTemplate(Gym gym) {
-        Map<String, Object> source = findTemplate(gym.getSettings(), "expirationTemplates", WELCOME_TEMPLATE_ID, "benvenuto");
+        Map<String, Object> settings = gymSettingsService.getSettings(gym.getId());
+        Map<String, Object> source = findTemplate(settings, "expirationTemplates", WELCOME_TEMPLATE_ID, "benvenuto");
         if (source == null) {
-            source = findTemplate(gym.getSettings(), "emailTemplates", WELCOME_TEMPLATE_ID, "benvenuto");
+            source = findTemplate(settings, "emailTemplates", WELCOME_TEMPLATE_ID, "benvenuto");
         }
         if (source == null) {
             return new EmailTemplate(
@@ -202,7 +204,8 @@ public class EmailNotificationService {
     }
 
     private EmailTemplate resolveExpirationTemplate(Gym gym, String templateId, String defaultSubject, String defaultBody) {
-        Map<String, Object> source = findTemplate(gym.getSettings(), "expirationTemplates", templateId, null);
+        Map<String, Object> settings = gymSettingsService.getSettings(gym.getId());
+        Map<String, Object> source = findTemplate(settings, "expirationTemplates", templateId, null);
         if (source == null) {
             return new EmailTemplate(defaultSubject, defaultBody);
         }

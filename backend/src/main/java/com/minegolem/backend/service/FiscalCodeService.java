@@ -1,6 +1,7 @@
 package com.minegolem.backend.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -27,6 +28,7 @@ public class FiscalCodeService {
         Map.entry('Z', 23)
     );
 
+    @Cacheable(value = "fiscalCodes", key = "(#firstName != null ? #firstName.trim().toLowerCase() : '') + '-' + (#lastName != null ? #lastName.trim().toLowerCase() : '') + '-' + #birthDate + '-' + (#sex != null ? #sex.trim().toUpperCase() : '') + '-' + (#birthPlace != null ? #birthPlace.trim().toLowerCase() : '') + '-' + (#birthProvince != null ? #birthProvince.trim().toUpperCase() : '')")
     public Optional<String> generate(
         String firstName,
         String lastName,

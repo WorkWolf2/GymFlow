@@ -4,6 +4,7 @@ import com.minegolem.backend.domain.entity.Gym;
 import com.minegolem.backend.repository.GymRepository;
 import com.minegolem.backend.security.StaffUserDetails;
 import com.minegolem.backend.service.EmailService;
+import com.minegolem.backend.service.GymSettingsService;
 import com.minegolem.backend.service.RealtimeEventService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -24,14 +25,12 @@ public class GymController {
     private final GymRepository gymRepository;
     private final EmailService emailService;
     private final RealtimeEventService realtimeEventService;
-    private static final String SUBSCRIPTION_EXPIRATION_ID = "subscription-expiration";
-    private static final String CERTIFICATE_EXPIRATION_ID = "certificate-expiration";
+    private final GymSettingsService gymSettingsService;
 
     @GetMapping("/settings")
     @PreAuthorize("hasAuthority('USER_READ')")
     public ResponseEntity<Map<String, Object>> getSettings(@AuthenticationPrincipal StaffUserDetails userDetails) {
-        Gym gym = gymRepository.findById(userDetails.getGymId()).orElseThrow();
-        return ResponseEntity.ok(gym.getSettings() != null ? gym.getSettings() : Map.of());
+        return ResponseEntity.ok(gymSettingsService.getSettings(userDetails.getGymId()));
     }
 
     @PostMapping("/settings")
@@ -39,18 +38,9 @@ public class GymController {
     public ResponseEntity<Map<String, Object>> updateSettings(
             @AuthenticationPrincipal StaffUserDetails userDetails,
             @RequestBody Map<String, Object> settings) {
-        Gym gym = gymRepository.findById(userDetails.getGymId()).orElseThrow();
-        Map<String, Object> currentSettings = gym.getSettings();
-        if (currentSettings != null) {
-            Map<String, Object> merged = new HashMap<>(currentSettings);
-            merged.putAll(settings);
-            gym.setSettings(merged);
-        } else {
-            gym.setSettings(settings);
-        }
-        gymRepository.save(gym);
+        Map<String, Object> updated = gymSettingsService.updateSettings(userDetails.getGymId(), settings);
         realtimeEventService.publish(userDetails.getGymId(), "SETTINGS", "UPDATED");
-        return ResponseEntity.ok(gym.getSettings());
+        return ResponseEntity.ok(updated);
     }
 
     @GetMapping("/settings/smtp")
@@ -203,49 +193,19 @@ public class GymController {
     public ResponseEntity<List<Map<String, Object>>> updateEmailTemplates(
             @AuthenticationPrincipal StaffUserDetails userDetails,
             @RequestBody List<Map<String, Object>> emailTemplates) {
-        // Ensure each template ID is a string for consistent client handling
-        emailTemplates.forEach(t -> {
-            Object id = t.get("id");
-            if (id != null) {
-                t.put("id", id.toString());
-            }
-        });
-        Gym gym = gymRepository.findById(userDetails.getGymId()).orElseThrow();
-        Map<String, Object> currentSettings = gym.getSettings() != null 
-            ? new HashMap<>(gym.getSettings()) 
-            : new HashMap<>();
-        
-        currentSettings.put("emailTemplates", emailTemplates);
-        gym.setSettings(currentSettings);
-        gymRepository.save(gym);
-        realtimeEventService.publish(userDetails.getGymId(), "EMAIL_TEMPLATE", "UPDATED");
-        // Return only the list of templates so the UI can replace its local array directly
-        return ResponseEntity.ok(emailTemplates);
+        return ResponseEntity.ok(gymSettingsService.updateEmailTemplates(userDetails.getGymId(), emailTemplates));
     }
 
     @GetMapping("/settings/expiration-templates")
     @PreAuthorize("hasAuthority('USER_READ')")
     public ResponseEntity<List<Map<String, Object>>> getExpirationTemplates(@AuthenticationPrincipal StaffUserDetails userDetails) {
-        Gym gym = gymRepository.findById(userDetails.getGymId()).orElseThrow();
-        Map<String, Object> settings = gym.getSettings();
-        if (settings != null && settings.containsKey("expirationTemplates")) {
-            return ResponseEntity.ok(normalizeExpirationTemplates((List<Map<String, Object>>) settings.get("expirationTemplates")));
-        }
-        return ResponseEntity.ok(defaultExpirationTemplates());
+        return ResponseEntity.ok(gymSettingsService.getExpirationTemplates(userDetails.getGymId()));
     }
 
     @GetMapping("/settings/email-templates")
     @PreAuthorize("hasAuthority('USER_READ')")
     public ResponseEntity<List<Map<String, Object>>> getEmailTemplates(@AuthenticationPrincipal StaffUserDetails userDetails) {
-        Gym gym = gymRepository.findById(userDetails.getGymId()).orElseThrow();
-        Map<String, Object> settings = gym.getSettings();
-
-        if (settings != null && settings.containsKey("emailTemplates")) {
-            return ResponseEntity.ok((List<Map<String, Object>>) settings.get("emailTemplates"));
-        }
-
-        // Se non ci sono template salvati, restituisce una lista vuota
-        return ResponseEntity.ok(List.of());
+        return ResponseEntity.ok(gymSettingsService.getEmailTemplates(userDetails.getGymId()));
     }
 
     @PostMapping("/settings/expiration-templates")
@@ -253,102 +213,6 @@ public class GymController {
     public ResponseEntity<List<Map<String, Object>>> updateExpirationTemplates(
             @AuthenticationPrincipal StaffUserDetails userDetails,
             @RequestBody List<Map<String, Object>> expirationTemplates) {
-        List<Map<String, Object>> normalizedTemplates = normalizeExpirationTemplates(expirationTemplates);
-        Gym gym = gymRepository.findById(userDetails.getGymId()).orElseThrow();
-        Map<String, Object> currentSettings = gym.getSettings() != null 
-            ? new HashMap<>(gym.getSettings()) 
-            : new HashMap<>();
-        
-        currentSettings.put("expirationTemplates", normalizedTemplates);
-        gym.setSettings(currentSettings);
-        gymRepository.save(gym);
-        realtimeEventService.publish(userDetails.getGymId(), "EXPIRATION_TEMPLATE", "UPDATED");
-        return ResponseEntity.ok(normalizedTemplates);
-    }
-
-    private static final String WELCOME_TEMPLATE_ID = "client-welcome";
-
-    private List<Map<String, Object>> normalizeExpirationTemplates(List<Map<String, Object>> templates) {
-        Map<String, Object> welcome = findExpirationTemplate(templates, WELCOME_TEMPLATE_ID, "benvenut");
-        Map<String, Object> subscription = findExpirationTemplate(templates, SUBSCRIPTION_EXPIRATION_ID, "abbon");
-        Map<String, Object> certificate = findExpirationTemplate(templates, CERTIFICATE_EXPIRATION_ID, "cert");
-
-        return List.of(
-            normalizeSystemTemplate(welcome, WELCOME_TEMPLATE_ID, "Email di Benvenuto", "Nuovo Iscritto", "user-plus", "text-success",
-                "Benvenuto in {gymName}",
-                "Ciao {name},<br><br>benvenuto in <strong>{gymName}</strong>! La tua scheda cliente è stata registrata con successo.<br><br>Il tuo codice iscritto è: <strong>#{clientCode}</strong>.<br><br>A presto,<br>Lo staff di {gymName}", false),
-            normalizeSystemTemplate(subscription, SUBSCRIPTION_EXPIRATION_ID, "Abbonamento in scadenza", "Abbonamento", "dumbbell", "text-accent",
-                "Avviso abbonamento in scadenza - {gymName}",
-                "Ciao {name},<br><br>ti ricordiamo che il tuo abbonamento scadrà il <strong>{expiryDate}</strong>.<br><br>Passa in reception per il rinnovo.<br><br>Lo staff di {gymName}", true),
-            normalizeSystemTemplate(certificate, CERTIFICATE_EXPIRATION_ID, "Certificato in scadenza", "Certificato", "activity", "text-warning",
-                "Scadenza certificato medico - {gymName}",
-                "Ciao {name},<br><br>ti ricordiamo che il tuo certificato medico scadrà il <strong>{expiryDate}</strong>.<br><br>Consegna il certificato aggiornato in reception prima della scadenza.<br><br>Lo staff di {gymName}", true)
-        );
-    }
-
-    private List<Map<String, Object>> defaultExpirationTemplates() {
-        return normalizeExpirationTemplates(List.of());
-    }
-
-    private Map<String, Object> findExpirationTemplate(List<Map<String, Object>> templates, String id, String textMatch) {
-        if (templates == null) {
-            return null;
-        }
-
-        return templates.stream()
-            .filter(t -> {
-                String templateId = String.valueOf(t.getOrDefault("id", ""));
-                String category = String.valueOf(t.getOrDefault("category", ""));
-                String name = String.valueOf(t.getOrDefault("name", ""));
-                String haystack = (templateId + " " + category + " " + name).toLowerCase();
-                return templateId.equals(id) || haystack.contains(textMatch);
-            })
-            .findFirst()
-            .orElse(null);
-    }
-
-    private Map<String, Object> normalizeSystemTemplate(
-            Map<String, Object> source,
-            String id,
-            String name,
-            String category,
-            String icon,
-            String colorClass,
-            String defaultSubject,
-            String defaultBody,
-            boolean requiresExpiry) {
-        Map<String, Object> template = new HashMap<>();
-        template.put("id", id);
-        template.put("name", name);
-        template.put("category", category);
-        template.put("colorClass", colorClass);
-        template.put("icon", icon);
-        template.put("subject", defaultSubject);
-        template.put("body", defaultBody);
-
-        if (source != null) {
-            Object subject = source.get("subject");
-            Object body = source.get("body");
-            if (subject != null && !subject.toString().isBlank()) {
-                template.put("subject", subject.toString());
-            }
-            if (body != null && !body.toString().isBlank()) {
-                String bodyStr = body.toString();
-                if (requiresExpiry) {
-                    bodyStr = ensureExpiryPlaceholder(bodyStr);
-                }
-                template.put("body", bodyStr);
-            }
-        }
-
-        return template;
-    }
-
-    private String ensureExpiryPlaceholder(String body) {
-        if (body.contains("{expiryDate}") || body.contains("{dataScadenza}")
-                || body.contains("{data_scadenza}") || body.contains("{scadenza}")) {
-            return body;
-        }
-        return body + "<br><br>Data di scadenza: <strong>{expiryDate}</strong>";
+        return ResponseEntity.ok(gymSettingsService.updateExpirationTemplates(userDetails.getGymId(), expirationTemplates));
     }
 }

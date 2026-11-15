@@ -489,13 +489,14 @@
                     success: function() {
                         btn.html('<i data-lucide="check-circle" class="w-4 h-4 text-success"></i>');
                         if (window.lucide) lucide.createIcons();
+                        showToast('Email inviata con successo');
                         setTimeout(function() {
                             btn.prop('disabled', false).html('<i data-lucide="mail" class="w-4 h-4"></i>');
                             if (window.lucide) lucide.createIcons();
                         }, 4000);
                     },
                     error: function(xhr) {
-                        alert('Errore durante l\'invio della mail. Assicurati che l\'utente abbia un indirizzo email valido e che il servizio SMTP sia configurato.');
+                        showToast('Errore durante l\'invio della mail. Assicurati che l\'utente abbia un indirizzo email valido e che il servizio SMTP sia configurato.', 'error');
                         btn.prop('disabled', false).html('<i data-lucide="mail" class="w-4 h-4"></i>');
                         if (window.lucide) lucide.createIcons();
                     }

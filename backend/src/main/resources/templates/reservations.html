@@ -362,29 +362,7 @@
                 }
 
                 function showToast(message, type = 'success') {
-                    const toastId = 'toast-' + Date.now();
-                    const isError = type === 'error' || type === 'danger';
-                    const bgClass = type === 'success'
-                        ? 'bg-success/90 border-success'
-                        : isError
-                            ? 'bg-danger/90 border-danger'
-                            : 'bg-warning/90 border-warning';
-                    const icon = type === 'success' ? 'check-circle' : isError ? 'alert-triangle' : 'info';
-                    const toast = $('<div>', {
-                        id: toastId,
-                        class: `card border px-4 py-3 flex items-center gap-3 text-sm text-foreground shadow-card pointer-events-auto transition-opacity duration-150 opacity-0 ${bgClass}`
-                    });
-
-                    toast.append($('<i>', { 'data-lucide': icon, class: 'w-4 h-4 shrink-0 text-foreground' }));
-                    toast.append($('<div>', { class: 'flex-1 font-semibold' }).text(message));
-                    $('#toast-container').append(toast);
-                    if (window.lucide) lucide.createIcons();
-
-                    setTimeout(() => toast.removeClass('opacity-0').addClass('opacity-100'), 10);
-                    setTimeout(() => {
-                        toast.removeClass('opacity-100').addClass('opacity-0');
-                        setTimeout(() => toast.remove(), 300);
-                    }, 4000);
+                    return window.showToast(message, type);
                 }
 
                 // ==========================================
@@ -871,19 +849,25 @@
                 $(document).on('click', '.delete-booking-btn', function() {
                     const id = $(this).data('id');
                     if (!id) return;
-                    if (!confirm('Vuoi rimuovere questa prenotazione?')) return;
-
-                    $.ajax({
-                        url: `/api/reservations/${id}`,
-                        type: 'DELETE',
-                        success: function() {
-                            showToast('Prenotazione rimossa.');
-                            fetchSlotDetails(activeModalDate, activeModalSlot);
-                            loadWeek(currentMonday);
-                        },
-                        error: function() {
-                            showToast('Errore durante la rimozione.', 'error');
-                        }
+                    showConfirm({
+                        title: 'Rimuovere prenotazione?',
+                        text: 'Vuoi rimuovere questa prenotazione?',
+                        confirmButtonText: 'Sì, rimuovi',
+                        cancelButtonText: 'Annulla'
+                    }).then(confirmed => {
+                        if (!confirmed) return;
+                        $.ajax({
+                            url: `/api/reservations/${id}`,
+                            type: 'DELETE',
+                            success: function() {
+                                showToast('Prenotazione rimossa.');
+                                fetchSlotDetails(activeModalDate, activeModalSlot);
+                                loadWeek(currentMonday);
+                            },
+                            error: function() {
+                                showToast('Errore durante la rimozione.', 'error');
+                            }
+                        });
                     });
                 });
 

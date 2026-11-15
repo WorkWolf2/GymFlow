@@ -94,8 +94,14 @@
                 const needsPeriod = !withoutPeriod.includes(type);
                 const from = $('#report-from').val();
                 const to = $('#report-to').val();
-                if (needsPeriod && (!from || !to)) return alert('Seleziona entrambe le date.');
-                if (needsPeriod && from > to) return alert('La data iniziale non può superare quella finale.');
+                if (needsPeriod && (!from || !to)) {
+                    showToast('Seleziona entrambe le date.', 'warning');
+                    return;
+                }
+                if (needsPeriod && from > to) {
+                    showToast('La data iniziale non può superare quella finale.', 'warning');
+                    return;
+                }
 
                 let url = '/api/reports/pdf?type=' + encodeURIComponent(type);
                 if (needsPeriod) url += '&from=' + from + '&to=' + to;
@@ -114,9 +120,10 @@
                     link.click();
                     link.remove();
                     URL.revokeObjectURL(downloadUrl);
+                    showToast('Report generato con successo');
                 } catch (error) {
                     console.error(error);
-                    alert('Non è stato possibile generare il report.');
+                    showToast('Non è stato possibile generare il report.', 'error');
                 } finally {
                     button.prop('disabled', false).html(original);
                     lucide.createIcons();
