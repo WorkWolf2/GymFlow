@@ -215,15 +215,8 @@
                     $('#payment-net-preview').text(formatEuro(paymentNet()));
                 }
 
-                let allClientsList = [];
-
-                function loadClients() {
-                    if (clientsLoaded) return;
-                    $.get('/api/users?size=500&sort=lastName', function(data) {
-                        allClientsList = data.content || [];
-                        clientsLoaded = true;
-                    });
-                }
+                let searchClientXhr = null;
+                let searchClientTimer = null;
 
                 function renderPaymentUserResults(list) {
                     const container = $('#payment-user-results').empty();
@@ -231,7 +224,7 @@
                         container.append('<div class="p-3 text-xs text-foreground-muted text-center">Nessun cliente trovato</div>').removeClass('hidden');
                         return;
                     }
-                    list.slice(0, 15).forEach(function(u) {
+                    list.forEach(function(u) {
                         const code = u.clientCode ? '#' + u.clientCode + ' - ' : '';
                         const name = code + (u.fullName || (u.lastName + ' ' + u.firstName));
                         const email = u.email ? '<span class="text-foreground-muted text-[11px] block truncate">' + u.email + '</span>' : '';
@@ -244,6 +237,22 @@
                         container.append(item);
                     });
                     container.removeClass('hidden');
+                }
+
+                function searchPaymentClients(q) {
+                    if (searchClientXhr) searchClientXhr.abort();
+                    const container = $('#payment-user-results').empty();
+                    if (!q || q.length < 1) {
+                        container.addClass('hidden');
+                        return;
+                    }
+                    container.append('<div class="p-3 text-xs text-foreground-muted text-center">Ricerca in corso...</div>').removeClass('hidden');
+                    searchClientXhr = $.get('/api/users?search=' + encodeURIComponent(q) + '&size=15&sort=lastName', function(data) {
+                        const list = data.content || [];
+                        renderPaymentUserResults(list);
+                    }).fail(function() {
+                        container.empty().append('<div class="p-3 text-xs text-danger text-center">Errore nella ricerca</div>').removeClass('hidden');
+                    });
                 }
 
                 function selectPaymentClient(u) {
@@ -265,26 +274,22 @@
                     if (window.lucide) lucide.createIcons();
                 }
 
-                $('#payment-user-search').on('input focus', function() {
-                    const q = $(this).val().toLowerCase().trim();
+                $('#payment-user-search').on('input', function() {
+                    const q = $(this).val().trim();
                     if ($('#payment-user').val() && !q) {
                         selectPaymentClient(null);
                     }
-                    if (!allClientsList.length) {
-                        loadClients();
+                    clearTimeout(searchClientTimer);
+                    searchClientTimer = setTimeout(function() {
+                        searchPaymentClients(q);
+                    }, 220);
+                });
+
+                $('#payment-user-search').on('focus', function() {
+                    const q = $(this).val().trim();
+                    if (!$('#payment-user').val() && q) {
+                        searchPaymentClients(q);
                     }
-                    if (!q) {
-                        renderPaymentUserResults(allClientsList);
-                        return;
-                    }
-                    const filtered = allClientsList.filter(function(u) {
-                        const full = (u.fullName || (u.lastName + ' ' + u.firstName)).toLowerCase();
-                        const code = (u.clientCode || '').toLowerCase();
-                        const mail = (u.email || '').toLowerCase();
-                        const cf = (u.fiscalCode || '').toLowerCase();
-                        return full.includes(q) || code.includes(q) || mail.includes(q) || cf.includes(q);
-                    });
-                    renderPaymentUserResults(filtered);
                 });
 
                 $('#payment-user-clear-btn').on('click', function() {
