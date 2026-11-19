@@ -172,7 +172,7 @@ function setupPinProtection() {
     }
 
     // Nascondiamo il contenuto della pagina finché il PIN non è verificato
-    const mainContent = #main-content;
+    const mainContent = $('#main-content');
     mainContent.css('visibility', 'hidden');
 
     $.ajax({
@@ -186,11 +186,11 @@ function setupPinProtection() {
             }
 
             // PIN abilitato: mostriamo il modal di blocco
-            const modal = #pin-lock-modal;
-            const input = #pin-lock-input;
-            const errorMsg = #pin-lock-error;
-            const submitBtn = #pin-lock-submit-btn;
-            const backBtn = #pin-lock-back-btn;
+            const modal = $('#pin-lock-modal');
+            const input = $('#pin-lock-input');
+            const errorMsg = $('#pin-lock-error');
+            const submitBtn = $('#pin-lock-submit-btn');
+            const backBtn = $('#pin-lock-back-btn');
 
             if (modal.length === 0) {
                 mainContent.css('visibility', 'visible');
@@ -210,7 +210,7 @@ function setupPinProtection() {
                 }
             });
 
-            #pin-lock-form.off('submit').on('submit', function(e) {
+            $('#pin-lock-form').off('submit').on('submit', function(e) {
                 e.preventDefault();
                 const pin = input.val().trim();
                 if (!pin || pin.length !== 4) {
