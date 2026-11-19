@@ -100,6 +100,17 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, UUID
     @Query("""
         SELECT s FROM Subscription s
         JOIN FETCH s.user u
+        JOIN FETCH s.subscriptionType st
+        WHERE u.gym.id = :gymId
+          AND u.deletedAt IS NULL
+          AND s.deletedAt IS NULL
+        ORDER BY s.startDate DESC, s.createdAt DESC
+        """)
+    List<Subscription> findAllByGymWithUserAndType(@Param("gymId") UUID gymId);
+
+    @Query("""
+        SELECT s FROM Subscription s
+        JOIN FETCH s.user u
         JOIN FETCH s.subscriptionType
         WHERE u.gym.id = :gymId
           AND u.deletedAt IS NULL

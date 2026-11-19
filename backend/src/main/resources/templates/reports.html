@@ -2,9 +2,17 @@
 <html lang="it" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(title='Report', hideNav=false, content=~{::div.reports-content})}">
 <body>
 <div class="reports-content space-y-5">
-    <div>
-        <h1 class="text-xl font-semibold text-foreground">Report</h1>
-        <p class="text-sm text-foreground-muted mt-0.5">Esporta in PDF i dati utili della palestra</p>
+    <div class="flex items-center justify-between flex-wrap gap-4">
+        <div>
+            <h1 class="text-xl font-semibold text-foreground">Report</h1>
+            <p class="text-sm text-foreground-muted mt-0.5">Esporta report in PDF ed elenchi dettagliati in Excel (XLSX)</p>
+        </div>
+        <div>
+            <button id="download-clients-excel" class="btn-primary flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm border border-emerald-500/30">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4 text-white"></i>
+                <span>Scarica Report Clienti Dettagliato (XLS)</span>
+            </button>
+        </div>
     </div>
 
     <div class="card p-5 space-y-4">
@@ -27,6 +35,9 @@
                     </optgroup>
                     <optgroup label="Voucher">
                         <option value="VOUCHERS">Elenco voucher clienti</option>
+                    </optgroup>
+                    <optgroup label="Export Excel Dettagliato">
+                        <option value="CLIENTS_DETAILED_EXCEL">Report Completo Clienti, Quota Associativa e Abbonamento (.xlsx)</option>
                     </optgroup>
                 </select>
             </div>
@@ -69,9 +80,10 @@
                 CERTIFICATES_MISSING: 'Elenca i clienti che oggi non hanno alcun certificato valido, inclusi quelli con certificato scaduto.',
                 CLIENTS: 'Esporta l’anagrafica essenziale di tutti i clienti non eliminati.',
                 ACCESSES: 'Esporta tutti gli accessi consentiti e negati avvenuti nel periodo selezionato.',
-                VOUCHERS: 'Esporta tutti i voucher associati ai clienti con nome, codice, costo e validità.'
+                VOUCHERS: 'Esporta tutti i voucher associati ai clienti con nome, codice, costo e validità.',
+                CLIENTS_DETAILED_EXCEL: 'Genera un file Excel (.xlsx) dettagliato con l\'anagrafica completa, la quota associativa (assicurazione comprensiva di importo pagato e date), l\'abbonamento attivo/più recente e lo stato del certificato medico.'
             };
-            const withoutPeriod = ['CERTIFICATES_VALID', 'CERTIFICATES_MISSING', 'CLIENTS', 'VOUCHERS'];
+            const withoutPeriod = ['CERTIFICATES_VALID', 'CERTIFICATES_MISSING', 'CLIENTS', 'VOUCHERS', 'CLIENTS_DETAILED_EXCEL'];
 
             const now = new Date();
             const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -84,13 +96,54 @@
                 $('#period-fields').toggleClass('hidden', !needsPeriod);
                 $('#report-from, #report-to').prop('required', needsPeriod);
                 $('#report-description span').text(descriptions[type]);
+
+                if (type === 'CLIENTS_DETAILED_EXCEL') {
+                    $('#download-report').html('<i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Scarica Excel (.xlsx)');
+                } else {
+                    $('#download-report').html('<i data-lucide="download" class="w-4 h-4"></i> Scarica PDF');
+                }
+                lucide.createIcons();
             }
 
-            $('#report-type').on('change', updateForm);
-            updateForm();
+            async function downloadDetailedExcel(button) {
+                const original = button.html();
+                button.prop('disabled', true).text('Generazione Excel...');
+                try {
+                    const response = await fetch('/api/reports/clients-detailed/excel', {
+                        headers: {'Authorization': 'Bearer ' + localStorage.getItem('jwt_token')}
+                    });
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
+                    const blob = await response.blob();
+                    const downloadUrl = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = downloadUrl;
+                    const todayStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+                    link.download = 'report_clienti_dettagliato_' + todayStr + '.xlsx';
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                    URL.revokeObjectURL(downloadUrl);
+                    showToast('File Excel generato e scaricato con successo');
+                } catch (error) {
+                    console.error(error);
+                    showToast('Non è stato possibile generare il file Excel.', 'error');
+                } finally {
+                    button.prop('disabled', false).html(original);
+                    lucide.createIcons();
+                }
+            }
+
+            $('#download-clients-excel').click(function() {
+                downloadDetailedExcel($(this));
+            });
 
             $('#download-report').click(async function() {
                 const type = $('#report-type').val();
+                if (type === 'CLIENTS_DETAILED_EXCEL') {
+                    downloadDetailedExcel($(this));
+                    return;
+                }
+
                 const needsPeriod = !withoutPeriod.includes(type);
                 const from = $('#report-from').val();
                 const to = $('#report-to').val();

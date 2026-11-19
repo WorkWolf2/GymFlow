@@ -144,11 +144,17 @@
                         <span class="text-foreground-muted">Totale incassato</span>
                         <strong id="payment-net-preview" class="text-accent">€ 0,00</strong>
                     </div>
-                    <div>
+                    <div class="relative">
                         <label class="block text-xs font-medium text-foreground-muted mb-1.5">Cliente (opzionale)</label>
-                        <select id="payment-user" class="input">
-                            <option value="">Nessun cliente</option>
-                        </select>
+                        <input type="hidden" id="payment-user" />
+                        <div class="relative">
+                            <input type="text" id="payment-user-search" class="input pr-8" placeholder="Cerca cliente per nome, cognome o codice..." autocomplete="off" />
+                            <button type="button" id="payment-user-clear-btn" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-foreground-muted hover:text-foreground hidden" title="Rimuovi cliente">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <div id="payment-user-results" class="absolute left-0 right-0 top-full mt-1 z-50 max-h-52 overflow-y-auto rounded-lg border border-surface-border bg-surface shadow-xl hidden"></div>
+                        <p id="payment-user-selected-badge" class="mt-1 text-xs text-accent font-medium hidden flex items-center gap-1"></p>
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-foreground-muted mb-1.5">Metodo</label>
@@ -209,17 +215,88 @@
                     $('#payment-net-preview').text(formatEuro(paymentNet()));
                 }
 
+                let allClientsList = [];
+
                 function loadClients() {
                     if (clientsLoaded) return;
                     $.get('/api/users?size=500&sort=lastName', function(data) {
-                        const users = data.content || [];
-                        const select = $('#payment-user');
-                        users.forEach(function(u) {
-                            select.append(`<option value="${u.id}">#${u.clientCode || '-'} - ${u.fullName}</option>`);
-                        });
+                        allClientsList = data.content || [];
                         clientsLoaded = true;
                     });
                 }
+
+                function renderPaymentUserResults(list) {
+                    const container = $('#payment-user-results').empty();
+                    if (!list || list.length === 0) {
+                        container.append('<div class="p-3 text-xs text-foreground-muted text-center">Nessun cliente trovato</div>').removeClass('hidden');
+                        return;
+                    }
+                    list.slice(0, 15).forEach(function(u) {
+                        const code = u.clientCode ? '#' + u.clientCode + ' - ' : '';
+                        const name = code + (u.fullName || (u.lastName + ' ' + u.firstName));
+                        const email = u.email ? '<span class="text-foreground-muted text-[11px] block truncate">' + u.email + '</span>' : '';
+                        const item = $('<button type="button" class="w-full text-left px-3 py-2 text-xs hover:bg-surface-hover border-b border-surface-border/40 last:border-0 transition-colors">' +
+                            '<div class="font-medium text-foreground">' + name + '</div>' + email +
+                        '</button>');
+                        item.on('click', function() {
+                            selectPaymentClient(u);
+                        });
+                        container.append(item);
+                    });
+                    container.removeClass('hidden');
+                }
+
+                function selectPaymentClient(u) {
+                    if (!u) {
+                        $('#payment-user').val('');
+                        $('#payment-user-search').val('');
+                        $('#payment-user-clear-btn').addClass('hidden');
+                        $('#payment-user-results').addClass('hidden').empty();
+                        $('#payment-user-selected-badge').addClass('hidden').empty();
+                        return;
+                    }
+                    const code = u.clientCode ? '#' + u.clientCode + ' - ' : '';
+                    const name = code + (u.fullName || (u.lastName + ' ' + u.firstName));
+                    $('#payment-user').val(u.id);
+                    $('#payment-user-search').val(name);
+                    $('#payment-user-clear-btn').removeClass('hidden');
+                    $('#payment-user-results').addClass('hidden').empty();
+                    $('#payment-user-selected-badge').html('<i data-lucide="check" class="w-3.5 h-3.5"></i> Cliente selezionato: ' + name).removeClass('hidden');
+                    if (window.lucide) lucide.createIcons();
+                }
+
+                $('#payment-user-search').on('input focus', function() {
+                    const q = $(this).val().toLowerCase().trim();
+                    if ($('#payment-user').val() && !q) {
+                        selectPaymentClient(null);
+                    }
+                    if (!allClientsList.length) {
+                        loadClients();
+                    }
+                    if (!q) {
+                        renderPaymentUserResults(allClientsList);
+                        return;
+                    }
+                    const filtered = allClientsList.filter(function(u) {
+                        const full = (u.fullName || (u.lastName + ' ' + u.firstName)).toLowerCase();
+                        const code = (u.clientCode || '').toLowerCase();
+                        const mail = (u.email || '').toLowerCase();
+                        const cf = (u.fiscalCode || '').toLowerCase();
+                        return full.includes(q) || code.includes(q) || mail.includes(q) || cf.includes(q);
+                    });
+                    renderPaymentUserResults(filtered);
+                });
+
+                $('#payment-user-clear-btn').on('click', function() {
+                    selectPaymentClient(null);
+                    $('#payment-user-search').focus();
+                });
+
+                $(document).on('click', function(e) {
+                    if (!$(e.target).closest('#payment-user-search, #payment-user-results, #payment-user-clear-btn').length) {
+                        $('#payment-user-results').addClass('hidden');
+                    }
+                });
 
                 function openPaymentModal(type) {
                     loadClients();
@@ -418,7 +495,7 @@
                 $('.close-modal').click(function() {
                     $('#payment-modal').addClass('hidden');
                     $('#payment-form')[0].reset();
-                    $('#payment-user').val('');
+                    selectPaymentClient(null);
                     document.getElementById('payment-date').valueAsDate = new Date();
                     updatePaymentNetPreview();
                 });

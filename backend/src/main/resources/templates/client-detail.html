@@ -575,6 +575,31 @@
                             <option value="VOUCHER">Voucher</option>
                         </select>
                     </div>
+                    <div id="sub-voucher-container" class="hidden space-y-2">
+                        <label class="block text-xs font-medium text-foreground-muted mb-1.5">Seleziona Voucher del Cliente</label>
+                        <select id="sub-voucher-select" class="input">
+                            <option value="">-- Seleziona un voucher --</option>
+                        </select>
+                        <p id="sub-voucher-info" class="text-[11px] text-accent hidden flex items-center gap-1.5">
+                            <i data-lucide="tag" class="w-3.5 h-3.5 shrink-0"></i>
+                            <span id="sub-voucher-info-text"></span>
+                        </p>
+                        <p id="sub-no-vouchers-warning" class="text-xs text-danger hidden flex items-center gap-1.5">
+                            <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>
+                            <span>Nessun voucher registrato per questo cliente.</span>
+                        </p>
+                    </div>
+                    <div id="sub-remainder-payment-container" class="hidden space-y-1.5">
+                        <label class="block text-xs font-medium text-foreground-muted">
+                            Metodo di Pagamento per il Rimanente (<span id="sub-remainder-amount" class="text-accent font-semibold">€ 0,00</span>)
+                        </label>
+                        <select id="sub-remainder-payment-method" class="input">
+                            <option value="CASH">Contanti</option>
+                            <option value="CARD">Carta / Bancomat</option>
+                            <option value="TRANSFER">Bonifico</option>
+                        </select>
+                        <p class="text-[10px] text-foreground-subtle">Seleziona con quale metodo viene incassato l'importo residuo non coperto dal voucher.</p>
+                    </div>
                     <div class="pt-4 flex items-center justify-end gap-3">
                         <button type="button" class="close-sub-modal btn-ghost">Annulla</button>
                         <button type="submit" id="submit-sub-btn" class="btn-primary">Conferma ed Incassa</button>
@@ -1309,6 +1334,7 @@
 
                 const PAGE_SIZE = 10;
                 let currentSubscriptions = [];
+                let clientVouchers = [];
                 let subDisplayLimit = PAGE_SIZE;
                 let currentPayments = [];
                 let paymentDisplayLimit = PAGE_SIZE;
@@ -1851,6 +1877,7 @@
                     });
 
                     $.get('/api/users/' + clientId + '/vouchers', function (vouchers) {
+                        clientVouchers = vouchers || [];
                         const list = $('#voucher-list').empty();
                         if (!vouchers.length) {
                             list.html('<p class="px-5 py-6 text-sm text-foreground-subtle text-center">Nessun voucher registrato</p>');
@@ -2260,11 +2287,80 @@
                     return Math.min(discount, gross);
                 }
 
+                function populateSubVouchers() {
+                    const select = $('#sub-voucher-select').empty();
+                    select.append('<option value="">-- Seleziona un voucher --</option>');
+                    if (!clientVouchers || clientVouchers.length === 0) {
+                        $('#sub-no-vouchers-warning').removeClass('hidden');
+                        $('#sub-voucher-info').addClass('hidden').find('#sub-voucher-info-text').text('');
+                        return;
+                    }
+                    $('#sub-no-vouchers-warning').addClass('hidden');
+                    const todayStr = new Date().toISOString().slice(0, 10);
+                    clientVouchers.forEach(function (v) {
+                        const cost = v.cost != null ? Number(v.cost) : 0;
+                        const costFormatted = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(cost);
+                        let label = (v.name || 'Voucher');
+                        if (v.code) label += ` (${v.code})`;
+                        label += ` — ${costFormatted}`;
+                        if (v.endDate && v.endDate < todayStr) {
+                            label += ' [Scaduto]';
+                        }
+                        select.append(`<option value="${v.id}" data-cost="${cost}">${label}</option>`);
+                    });
+                }
+
+                function applySelectedVoucher() {
+                    if ($('#sub-payment-method').val() !== 'VOUCHER') return;
+                    const vId = $('#sub-voucher-select').val();
+                    if (!vId) {
+                        $('#sub-voucher-info').addClass('hidden').find('#sub-voucher-info-text').text('');
+                        if ($('#sub-discount').data('from-voucher')) {
+                            $('#sub-discount').val('').removeData('from-voucher');
+                        }
+                        updateSubscriptionNet();
+                        return;
+                    }
+                    const v = (clientVouchers || []).find(item => item.id === vId);
+                    if (v) {
+                        const cost = v.cost != null ? Number(v.cost) : 0;
+                        $('#sub-discount').val(cost.toFixed(2)).data('from-voucher', true);
+                        const costFormatted = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(cost);
+                        $('#sub-voucher-info').removeClass('hidden').find('#sub-voucher-info-text').text(`Sconto di ${costFormatted} applicato dal voucher.`);
+                        updateSubscriptionNet();
+                    }
+                }
+
+                function resetSubVoucherState() {
+                    $('#sub-voucher-container').addClass('hidden');
+                    $('#sub-remainder-payment-container').addClass('hidden');
+                    $('#sub-voucher-select').val('');
+                    $('#sub-voucher-info').addClass('hidden').find('#sub-voucher-info-text').text('');
+                    $('#sub-remainder-payment-method').val('CASH');
+                    if ($('#sub-discount').data('from-voucher')) {
+                        $('#sub-discount').val('').removeData('from-voucher');
+                    }
+                }
+
                 function updateSubscriptionNet() {
-                    const net = subscriptionGross() - subscriptionDiscount();
-                    $('#sub-net-preview').text(new Intl.NumberFormat('it-IT', {
+                    const gross = subscriptionGross();
+                    const discount = subscriptionDiscount();
+                    const net = Math.max(0, gross - discount);
+                    const formattedNet = new Intl.NumberFormat('it-IT', {
                         style: 'currency', currency: 'EUR'
-                    }).format(net));
+                    }).format(net);
+                    $('#sub-net-preview').text(formattedNet);
+
+                    if ($('#sub-payment-method').val() === 'VOUCHER') {
+                        if (net > 0) {
+                            $('#sub-remainder-amount').text(formattedNet);
+                            $('#sub-remainder-payment-container').removeClass('hidden');
+                        } else {
+                            $('#sub-remainder-payment-container').addClass('hidden');
+                        }
+                    } else {
+                        $('#sub-remainder-payment-container').addClass('hidden');
+                    }
                 }
 
                 $('#new-sub-btn').click(function () {
@@ -2292,6 +2388,10 @@
                             const d = String(today.getDate()).padStart(2, '0');
                             const todayStr = `${y}-${m}-${d}`;
                             $('#sub-start-date').val(todayStr);
+
+                            $('#sub-payment-method').val('CASH');
+                            resetSubVoucherState();
+                            populateSubVouchers();
 
                             if (types.length > 0) {
                                 $('#sub-price').val(types[0].defaultPrice);
@@ -2323,8 +2423,12 @@
                     const id = $(this).val();
                     if (typesMap[id]) {
                         $('#sub-price').val(typesMap[id].defaultPrice);
-                        $('#sub-discount').val('');
-                        updateSubscriptionNet();
+                        if ($('#sub-payment-method').val() === 'VOUCHER' && $('#sub-voucher-select').val()) {
+                            applySelectedVoucher();
+                        } else {
+                            $('#sub-discount').val('').removeData('from-voucher');
+                            updateSubscriptionNet();
+                        }
                         const calcEnd = calculateEndDateForType(typesMap[id], $('#sub-start-date').val());
                         if (calcEnd) {
                             $('#sub-end-date').val(calcEnd);
@@ -2399,13 +2503,38 @@
 
                 $('.close-sub-modal').click(function () {
                     $('#sub-modal').addClass('hidden');
-                    $('#sub-discount').val('');
+                    $('#sub-discount').val('').removeData('from-voucher');
                     $('#sub-entries-container').addClass('hidden');
                     $('#sub-total-entries').val('');
+                    resetSubVoucherState();
                     subPreviousEndDate = null;
                 });
 
                 $('#sub-price, #sub-discount').on('input', updateSubscriptionNet);
+                $('#sub-discount').on('input', function () {
+                    $(this).removeData('from-voucher');
+                    if ($('#sub-payment-method').val() === 'VOUCHER' && !$(this).val()) {
+                        $('#sub-voucher-info').addClass('hidden').find('#sub-voucher-info-text').text('');
+                    }
+                });
+
+                $('#sub-payment-method').change(function () {
+                    const method = $(this).val();
+                    if (method === 'VOUCHER') {
+                        populateSubVouchers();
+                        $('#sub-voucher-container').removeClass('hidden');
+                        applySelectedVoucher();
+                    } else {
+                        resetSubVoucherState();
+                        updateSubscriptionNet();
+                    }
+                    if (window.lucide) lucide.createIcons();
+                });
+
+                $('#sub-voucher-select').change(function () {
+                    applySelectedVoucher();
+                    if (window.lucide) lucide.createIcons();
+                });
 
                 $('#sub-form').submit(async function (e) {
                     e.preventDefault();
@@ -2415,6 +2544,33 @@
                     const isAddingInsurance = selectedType && selectedType.type === 'ASSICURAZIONE';
                     const entriesVal = $('#sub-total-entries').val();
 
+                    const paymentMethodVal = $('#sub-payment-method').val();
+                    let paymentMethodToSend = paymentMethodVal;
+                    let extraNotes = '';
+
+                    if (paymentMethodVal === 'VOUCHER') {
+                        const selectedVoucherId = $('#sub-voucher-select').val();
+                        if (!selectedVoucherId) {
+                            showToast('Seleziona il voucher del cliente da utilizzare', 'warning');
+                            return;
+                        }
+                        const v = (clientVouchers || []).find(item => item.id === selectedVoucherId);
+                        const vName = v ? (v.name || v.code || 'Voucher') : 'Voucher';
+                        const vCost = v && v.cost != null ? Number(v.cost) : 0;
+                        const net = Math.max(0, subscriptionGross() - subscriptionDiscount());
+
+                        if (net > 0) {
+                            const remainderMethod = $('#sub-remainder-payment-method').val();
+                            paymentMethodToSend = remainderMethod;
+                            const remainderMethodLabels = { CASH: 'Contanti', CARD: 'Carta / Bancomat', TRANSFER: 'Bonifico' };
+                            const remainderLabel = remainderMethodLabels[remainderMethod] || remainderMethod;
+                            extraNotes = `Voucher applicato: ${vName} (sconto € ${vCost.toFixed(2)}). Rimanente di € ${net.toFixed(2)} saldato con ${remainderLabel}.`;
+                        } else {
+                            paymentMethodToSend = 'VOUCHER';
+                            extraNotes = `Saldato interamente con Voucher: ${vName} (€ ${vCost.toFixed(2)}).`;
+                        }
+                    }
+
                     const req = {
                         userId: clientId,
                         subscriptionTypeId: selectedTypeId,
@@ -2422,8 +2578,8 @@
                         endDate: $('#sub-end-date').val() || null,
                         price: parseFloat($('#sub-price').val()),
                         discountAmount: subscriptionDiscount(),
-                        paymentMethod: $('#sub-payment-method').val(),
-                        notes: '',
+                        paymentMethod: paymentMethodToSend,
+                        notes: extraNotes,
                         totalEntries: (selectedType && selectedType.type === 'PACCHETTO' && entriesVal) ? parseInt(entriesVal, 10) : null
                     };
 

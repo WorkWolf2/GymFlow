@@ -36,6 +36,14 @@ public interface PaymentRepository extends JpaRepository<Payment, UUID> {
     List<Payment> findBySubscriptionIdAndDeletedAtIsNull(UUID subscriptionId);
 
     @Query("""
+        SELECT p FROM Payment p
+        WHERE p.gym.id = :gymId
+          AND p.deletedAt IS NULL
+          AND p.subscription IS NOT NULL
+        """)
+    List<Payment> findAllSubscriptionPaymentsByGym(@Param("gymId") UUID gymId);
+
+    @Query("""
         SELECT COALESCE(SUM(p.amount), 0)
         FROM Payment p
         WHERE p.gym.id = :gymId

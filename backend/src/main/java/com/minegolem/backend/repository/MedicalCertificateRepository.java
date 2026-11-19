@@ -27,6 +27,16 @@ public interface MedicalCertificateRepository extends JpaRepository<MedicalCerti
 
     @Query("""
         SELECT mc FROM MedicalCertificate mc
+        JOIN FETCH mc.user u
+        WHERE u.gym.id = :gymId
+          AND u.deletedAt IS NULL
+          AND mc.deletedAt IS NULL
+        ORDER BY mc.expiryDate DESC
+        """)
+    List<MedicalCertificate> findAllByGymOrderByExpiryDateDesc(@Param("gymId") UUID gymId);
+
+    @Query("""
+        SELECT mc FROM MedicalCertificate mc
         WHERE mc.user.gym.id = :gymId
           AND mc.deletedAt IS NULL
           AND mc.expiryDate BETWEEN :from AND :to

@@ -90,6 +90,10 @@ public class SubscriptionService {
 
         // auto-create payment on creation date (not start date)
         Gym gym = gymRepository.findById(gymId).orElseThrow();
+        String paymentNotes = "Incasso automatico per abbonamento: " + type.getName();
+        if (request.notes() != null && !request.notes().isBlank()) {
+            paymentNotes += " - " + request.notes().trim();
+        }
         Payment payment = Payment.builder()
             .gym(gym)
             .user(user)
@@ -100,7 +104,7 @@ public class SubscriptionService {
             .method(request.paymentMethod())
             .type(PaymentType.INCOME)
             .paymentDate(LocalDate.now())
-            .notes("Incasso automatico per abbonamento: " + type.getName())
+            .notes(paymentNotes)
             .createdBy(staffUser)
             .build();
         Payment savedPayment = paymentRepository.save(payment);

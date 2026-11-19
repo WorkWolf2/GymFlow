@@ -1,4 +1,4 @@
-// main.js - Global jQuery functions and AJAX configurations
+﻿// main.js - Global jQuery functions and AJAX configurations
 
 // ==========================================
 // SweetAlert2 Global Toast & Confirm Helpers
@@ -148,7 +148,114 @@ $(document).ready(function() {
 
     prepareNfcAudio();
     setupNfcRealtime();
+    setupPinProtection();
 });
+
+// ==========================================
+// Protezione PIN per Dashboard e Incassi
+// ==========================================
+function setupPinProtection() {
+    const currentPath = window.location.pathname;
+    const isDashboard = currentPath === '/' || currentPath === '/dashboard';
+    const isPayments = currentPath === '/payments' || currentPath.startsWith('/payments/');
+    
+    if (!isDashboard && !isPayments) {
+        return;
+    }
+
+    const token = localStorage.getItem('jwt_token');
+    if (!token) return;
+
+    const sessionKey = isDashboard ? 'legion_pin_unlocked_dashboard' : 'legion_pin_unlocked_payments';
+    if (sessionStorage.getItem(sessionKey) === 'true') {
+        return;
+    }
+
+    // Nascondiamo il contenuto della pagina finché il PIN non è verificato
+    const mainContent = #main-content;
+    mainContent.css('visibility', 'hidden');
+
+    $.ajax({
+        url: '/api/gym/settings',
+        type: 'GET',
+        success: function(settings) {
+            if (!settings || !settings.pinEnabled || !settings.pinCode) {
+                // PIN non abilitato o non configurato
+                mainContent.css('visibility', 'visible');
+                return;
+            }
+
+            // PIN abilitato: mostriamo il modal di blocco
+            const modal = #pin-lock-modal;
+            const input = #pin-lock-input;
+            const errorMsg = #pin-lock-error;
+            const submitBtn = #pin-lock-submit-btn;
+            const backBtn = #pin-lock-back-btn;
+
+            if (modal.length === 0) {
+                mainContent.css('visibility', 'visible');
+                return;
+            }
+
+            modal.removeClass('hidden');
+            if (window.lucide) lucide.createIcons();
+            input.val('').focus();
+
+            backBtn.off('click').on('click', function() {
+                // Torna alla sezione Clienti (sicura) o indietro nella cronologia
+                if (document.referrer && !document.referrer.includes('/payments') && !document.referrer.includes('/dashboard')) {
+                    window.location.href = '/clients';
+                } else {
+                    window.location.href = '/clients';
+                }
+            });
+
+            #pin-lock-form.off('submit').on('submit', function(e) {
+                e.preventDefault();
+                const pin = input.val().trim();
+                if (!pin || pin.length !== 4) {
+                    errorMsg.text('Inserisci un PIN di 4 cifre').removeClass('hidden');
+                    input.focus();
+                    return;
+                }
+
+                submitBtn.prop('disabled', true).html('<div class="w-3.5 h-3.5 border-2 border-surface border-t-transparent rounded-full animate-spin"></div> Verifica...');
+                errorMsg.addClass('hidden');
+
+                $.ajax({
+                    url: '/api/gym/settings/verify-pin',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ pin: pin }),
+                    success: function(res) {
+                        if (res && res.valid) {
+                            sessionStorage.setItem(sessionKey, 'true');
+                            modal.addClass('hidden');
+                            mainContent.css('visibility', 'visible');
+                            if (window.showToast) {
+                                showToast('Accesso sbloccato', 'success');
+                            }
+                        } else {
+                            errorMsg.text('PIN errato. Riprova.').removeClass('hidden');
+                            input.val('').focus();
+                        }
+                    },
+                    error: function() {
+                        errorMsg.text('Errore durante la verifica del PIN.').removeClass('hidden');
+                    },
+                    complete: function() {
+                        submitBtn.prop('disabled', false).html('<i data-lucide="key-round" class="w-3.5 h-3.5"></i> Sblocca');
+                        if (window.lucide) lucide.createIcons();
+                    }
+                });
+            });
+        },
+        error: function() {
+            // In caso di errore nel caricare le impostazioni (es. sessione scaduta), mostriamo comunque la vista normale
+            mainContent.css('visibility', 'visible');
+        }
+    });
+}
 
 
 $(document).ajaxSend(function(event, xhr) {

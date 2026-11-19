@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="it" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(title, hideNav, content)">
 <head>
     <meta charset="UTF-8">
@@ -78,6 +78,38 @@
     <!-- For Login page -->
     <div th:if="${hideNav != null and hideNav == true}" class="flex h-screen items-center justify-center">
         <th:block th:replace="${content}"></th:block>
+    </div>
+
+    <!-- Modal Blocco PIN per Sezioni Protette (Dashboard & Incassi) -->
+    <div id="pin-lock-modal" class="hidden fixed inset-0 z-[99999] bg-background/95 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="card w-full max-w-sm p-6 space-y-5 border border-surface-border bg-surface text-center shadow-2xl relative">
+            <div class="mx-auto w-14 h-14 rounded-2xl bg-accent/10 border border-accent/20 flex items-center justify-center text-accent shadow-sm">
+                <i data-lucide="lock" class="w-7 h-7"></i>
+            </div>
+            <div>
+                <h3 class="text-lg font-bold text-foreground">Area Protetta da PIN</h3>
+                <p class="text-xs text-foreground-muted mt-1">Inserisci il PIN numerico a 4 cifre per accedere a questa sezione.</p>
+            </div>
+            
+            <form id="pin-lock-form" class="space-y-4">
+                <div class="flex justify-center">
+                    <input type="password" id="pin-lock-input" maxlength="4" pattern="[0-9]{4}" inputmode="numeric" autocomplete="off"
+                           class="input text-center text-2xl tracking-[0.5em] font-mono w-44 h-12 bg-surface-hover/60 border-accent/40 focus:border-accent"
+                           placeholder="••••" required autofocus />
+                </div>
+                <div id="pin-lock-error" class="text-xs text-danger font-medium hidden">PIN non valido. Riprova.</div>
+                
+                <div class="flex items-center gap-2 pt-2">
+                    <button type="button" id="pin-lock-back-btn" class="btn-ghost flex-1 text-xs py-2">
+                        Esci
+                    </button>
+                    <button type="submit" id="pin-lock-submit-btn" class="btn-primary flex-1 text-xs py-2 flex items-center justify-center gap-1.5">
+                        <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+                        Sblocca
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <script>

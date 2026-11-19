@@ -2,6 +2,7 @@ package com.minegolem.backend.controller;
 
 import com.lowagie.text.DocumentException;
 import com.minegolem.backend.domain.enums.ReportType;
+import com.minegolem.backend.service.ClientDetailedExcelService;
 import com.minegolem.backend.service.ReportService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +22,7 @@ import java.time.LocalDate;
 public class ReportController {
 
     private final ReportService reportService;
+    private final ClientDetailedExcelService clientDetailedExcelService;
 
     @GetMapping("/pdf")
     @PreAuthorize("hasAnyAuthority('USER_READ', 'SUBSCRIPTION_READ', 'ACCESS_READ')")
@@ -31,5 +33,11 @@ public class ReportController {
         HttpServletResponse response
     ) throws IOException, DocumentException {
         reportService.generate(type, from, to, response);
+    }
+
+    @GetMapping("/clients-detailed/excel")
+    @PreAuthorize("hasAnyAuthority('USER_READ', 'SUBSCRIPTION_READ')")
+    public void downloadDetailedClientsExcel(HttpServletResponse response) throws IOException {
+        clientDetailedExcelService.exportDetailedClientsExcel(response);
     }
 }

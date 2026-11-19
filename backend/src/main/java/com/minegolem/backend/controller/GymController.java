@@ -215,4 +215,22 @@ public class GymController {
             @RequestBody List<Map<String, Object>> expirationTemplates) {
         return ResponseEntity.ok(gymSettingsService.updateExpirationTemplates(userDetails.getGymId(), expirationTemplates));
     }
+
+    @PostMapping("/settings/verify-pin")
+    @PreAuthorize("hasAuthority('USER_READ')")
+    public ResponseEntity<Map<String, Object>> verifyPin(
+            @AuthenticationPrincipal StaffUserDetails userDetails,
+            @RequestBody Map<String, String> request) {
+        String inputPin = request != null ? request.getOrDefault("pin", "").trim() : "";
+        Map<String, Object> settings = gymSettingsService.getSettings(userDetails.getGymId());
+        boolean pinEnabled = Boolean.TRUE.equals(settings.get("pinEnabled"));
+        String configuredPin = (String) settings.getOrDefault("pinCode", "");
+
+        if (!pinEnabled || configuredPin == null || configuredPin.isBlank()) {
+            return ResponseEntity.ok(Map.of("valid", true, "pinRequired", false));
+        }
+
+        boolean valid = configuredPin.equals(inputPin);
+        return ResponseEntity.ok(Map.of("valid", valid, "pinRequired", true));
+    }
 }

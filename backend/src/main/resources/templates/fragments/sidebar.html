@@ -131,6 +131,8 @@
                 localStorage.removeItem('user_full_name');
                 localStorage.removeItem('user_role');
                 localStorage.removeItem('user_permissions');
+                sessionStorage.removeItem('legion_pin_unlocked_dashboard');
+                sessionStorage.removeItem('legion_pin_unlocked_payments');
                 window.location.href = '/login';
             });
             

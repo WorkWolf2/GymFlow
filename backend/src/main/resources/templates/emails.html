@@ -32,11 +32,17 @@
                 
                 <!-- RECIPIENT SELECTOR -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
+                    <div class="relative">
                         <label class="block text-xs font-medium text-foreground-muted mb-1.5">Seleziona Cliente</label>
-                        <select id="recipient-client" class="input">
-                            <option value="">Nessun cliente selezionato</option>
-                        </select>
+                        <input type="hidden" id="recipient-client" />
+                        <div class="relative">
+                            <input type="text" id="recipient-client-search" class="input pr-8" placeholder="Cerca cliente per nome, cognome o codice..." autocomplete="off" />
+                            <button type="button" id="recipient-client-clear-btn" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-foreground-muted hover:text-foreground hidden" title="Rimuovi cliente">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <div id="recipient-client-results" class="absolute left-0 right-0 top-full mt-1 z-50 max-h-52 overflow-y-auto rounded-lg border border-surface-border bg-surface shadow-xl hidden"></div>
+                        <p id="recipient-client-selected-badge" class="mt-1 text-xs text-accent font-medium hidden flex items-center gap-1"></p>
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-foreground-muted mb-1.5">Oppure Email Manuale</label>
@@ -139,24 +145,102 @@
                 window._preselectedUserId = preselectedUserId;
             }
 
-            // Populate recipient dropdown from API
+            // Populate recipient list from API
+            let allEmailClientsList = [];
+
+            function renderEmailClientResults(list) {
+                const container = $('#recipient-client-results').empty();
+                if (!list || list.length === 0) {
+                    container.append('<div class="p-3 text-xs text-foreground-muted text-center">Nessun cliente trovato</div>').removeClass('hidden');
+                    return;
+                }
+                list.slice(0, 15).forEach(function(u) {
+                    const code = u.clientCode ? '#' + u.clientCode + ' - ' : '';
+                    const name = code + (u.lastName || '') + ' ' + (u.firstName || '');
+                    const hasEmail = Boolean(u.email);
+                    const emailSpan = hasEmail 
+                        ? '<span class="text-foreground-muted text-[11px] block truncate">' + u.email + '</span>'
+                        : '<span class="text-danger text-[11px] block">[Nessuna Email]</span>';
+                    const item = $('<button type="button" class="w-full text-left px-3 py-2 text-xs hover:bg-surface-hover border-b border-surface-border/40 last:border-0 transition-colors">' +
+                        '<div class="font-medium text-foreground">' + name + '</div>' + emailSpan +
+                    '</button>');
+                    item.on('click', function() {
+                        selectEmailClient(u);
+                    });
+                    container.append(item);
+                });
+                container.removeClass('hidden');
+            }
+
+            function selectEmailClient(u) {
+                if (!u) {
+                    $('#recipient-client').val('').data('email', '');
+                    $('#recipient-client-search').val('');
+                    $('#recipient-client-clear-btn').addClass('hidden');
+                    $('#recipient-client-results').addClass('hidden').empty();
+                    $('#recipient-client-selected-badge').addClass('hidden').empty();
+                    $('#recipient-manual').prop('disabled', false).removeClass('opacity-50');
+                    return;
+                }
+                const code = u.clientCode ? '#' + u.clientCode + ' - ' : '';
+                const name = code + (u.lastName || '') + ' ' + (u.firstName || '');
+                $('#recipient-client').val(u.id).data('email', u.email || '');
+                $('#recipient-client-search').val(name);
+                $('#recipient-client-clear-btn').removeClass('hidden');
+                $('#recipient-client-results').addClass('hidden').empty();
+                
+                const emailInfo = u.email ? ` (${u.email})` : ' [Nessuna Email]';
+                const badgeClass = u.email ? 'text-accent' : 'text-danger';
+                $('#recipient-client-selected-badge').attr('class', `mt-1 text-xs ${badgeClass} font-medium flex items-center gap-1`)
+                    .html('<i data-lucide="check" class="w-3.5 h-3.5"></i> Cliente selezionato: ' + name + emailInfo)
+                    .removeClass('hidden');
+                
+                $('#recipient-manual').val('').prop('disabled', true).addClass('opacity-50');
+                if (window.lucide) lucide.createIcons();
+            }
+
+            $('#recipient-client-search').on('input focus', function() {
+                const q = $(this).val().toLowerCase().trim();
+                if ($('#recipient-client').val() && !q) {
+                    selectEmailClient(null);
+                }
+                if (!q) {
+                    renderEmailClientResults(allEmailClientsList);
+                    return;
+                }
+                const filtered = allEmailClientsList.filter(function(u) {
+                    const full = ((u.lastName || '') + ' ' + (u.firstName || '') + ' ' + (u.fullName || '')).toLowerCase();
+                    const code = (u.clientCode || '').toLowerCase();
+                    const mail = (u.email || '').toLowerCase();
+                    const cf = (u.fiscalCode || '').toLowerCase();
+                    return full.includes(q) || code.includes(q) || mail.includes(q) || cf.includes(q);
+                });
+                renderEmailClientResults(filtered);
+            });
+
+            $('#recipient-client-clear-btn').on('click', function() {
+                selectEmailClient(null);
+                $('#recipient-client-search').focus();
+            });
+
+            $(document).on('click', function(e) {
+                if (!$(e.target).closest('#recipient-client-search, #recipient-client-results, #recipient-client-clear-btn').length) {
+                    $('#recipient-client-results').addClass('hidden');
+                }
+            });
+
             $.ajax({
                 url: '/api/users?size=500&sort=lastName',
                 type: 'GET',
                 success: function(data) {
-                    const users = data.content || [];
-                    const select = $('#recipient-client');
-                    
-                    users.forEach(function(u) {
-                        const code = u.clientCode ? '#' + u.clientCode + ' - ' : '';
-                        const name = code + (u.lastName || '') + ' ' + (u.firstName || '');
-                        const email = u.email ? ` (${u.email})` : ' [Nessuna Email]';
-                        select.append(`<option value="${u.id}" data-email="${u.email || ''}">${name}${email}</option>`);
-                    });
+                    allEmailClientsList = data.content || [];
 
                     // Pre-select user from URL param if present
                     if (window._preselectedUserId) {
-                        select.val(window._preselectedUserId).trigger('change');
+                        const preselected = allEmailClientsList.find(u => String(u.id) === String(window._preselectedUserId));
+                        if (preselected) {
+                            selectEmailClient(preselected);
+                        }
                     }
                 },
                 error: function() {
@@ -164,20 +248,12 @@
                 }
             });
 
-            // Mutual exclusion logic: Client Dropdown vs Manual Email
-            $('#recipient-client').change(function() {
-                if ($(this).val()) {
-                    $('#recipient-manual').val('').prop('disabled', true).addClass('opacity-50');
-                } else {
-                    $('#recipient-manual').prop('disabled', false).removeClass('opacity-50');
-                }
-            });
-
             $('#recipient-manual').on('input', function() {
                 if ($(this).val().trim() !== '') {
-                    $('#recipient-client').val('').prop('disabled', true).addClass('opacity-50');
+                    selectEmailClient(null);
+                    $('#recipient-client-search').prop('disabled', true).addClass('opacity-50');
                 } else {
-                    $('#recipient-client').prop('disabled', false).removeClass('opacity-50');
+                    $('#recipient-client-search').prop('disabled', false).removeClass('opacity-50');
                 }
             });
 
@@ -287,8 +363,8 @@
                 }
                 
                 if (clientId) {
-                    const selectedOption = $('#recipient-client option:selected');
-                    if (!selectedOption.data('email')) {
+                    const clientEmail = $('#recipient-client').data('email');
+                    if (!clientEmail) {
                         showToast('Il cliente selezionato non ha un indirizzo email salvato.', 'warning');
                         return;
                     }
@@ -312,7 +388,8 @@
                     success: function() {
                         showToast('Email inviata con successo!', 'success');
                         $('#email-compose-form')[0].reset();
-                        $('#recipient-client').prop('disabled', false).removeClass('opacity-50');
+                        selectEmailClient(null);
+                        $('#recipient-client-search').prop('disabled', false).removeClass('opacity-50');
                         $('#recipient-manual').prop('disabled', false).removeClass('opacity-50');
                     },
                     error: function(xhr) {
@@ -330,9 +407,9 @@
             // --- BULK EMAIL SEND LOGIC ---
 
             function openBulkModal() {
-                // Count how many select options have a valid email
-                const clientsWithEmail = $('#recipient-client option').filter(function() {
-                    return $(this).val() !== "" && $(this).data('email') !== "";
+                // Count how many clients have a valid email
+                const clientsWithEmail = allEmailClientsList.filter(function(u) {
+                    return u.email && u.email.trim() !== "";
                 }).length;
                 
                 $('#bulk-dest-count').text(clientsWithEmail);

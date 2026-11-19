@@ -45,6 +45,53 @@
         </div>
     </div>
 
+    <!-- Sezione Sicurezza PIN Dashboard & Incassi (Solo ADMIN) -->
+    <div class="card p-6 space-y-4" id="pin-section">
+        <div class="flex items-center justify-between border-b border-surface-border pb-3">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-accent/10 text-accent rounded-lg">
+                    <i data-lucide="lock" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h2 class="text-base font-semibold text-foreground">Protezione PIN (Dashboard & Incassi)</h2>
+                    <p class="text-xs text-foreground-muted">Richiedi un PIN numerico a 4 cifre per accedere alla Dashboard o alla sezione Incassi.</p>
+                </div>
+            </div>
+        </div>
+
+        <form id="pin-form" class="space-y-4 pt-1">
+            <div class="flex items-center">
+                <label class="flex items-center cursor-pointer select-none">
+                    <input type="checkbox" id="pin-enabled" class="checkbox" />
+                    <span class="ml-2 text-sm font-medium text-foreground">Abilita protezione con PIN</span>
+                </label>
+            </div>
+            
+            <div id="pin-inputs-container" class="space-y-3 hidden">
+                <div class="max-w-xs">
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-xs font-medium text-foreground-muted" for="pin-code">PIN Numerico (4 cifre)</label>
+                        <span id="pin-saved-badge" class="text-[11px] font-medium text-success hidden">✓ PIN configurato</span>
+                    </div>
+                    <div class="relative">
+                        <input type="password" id="pin-code" maxlength="4" pattern="[0-9]{4}" inputmode="numeric" class="input tracking-widest text-center text-lg font-mono" placeholder="es. 0707" />
+                        <button type="button" id="toggle-pin-visibility" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-foreground-muted hover:text-foreground">
+                            <i data-lucide="eye" class="w-4 h-4" id="toggle-pin-icon"></i>
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-foreground-muted mt-1" id="pin-hint">Inserisci un PIN a 4 cifre (es. 0707). Lascia vuoto per non modificare il PIN salvato.</p>
+                </div>
+            </div>
+
+            <div class="pt-2 flex items-center justify-end gap-3 border-t border-surface-border">
+                <button type="submit" class="btn-primary flex items-center gap-2" id="pin-save-btn">
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    Salva PIN
+                </button>
+            </div>
+        </form>
+    </div>
+
     <!-- Sezione Dati ASD & Ricevute Fiscali -->
     <div class="card p-6 space-y-4" id="asd-section">
         <div class="flex items-center justify-between border-b border-surface-border pb-3">
@@ -690,6 +737,25 @@
                         $('#nfc-enabled').prop('checked', data.nfcEnabled || false);
                         $('#nfc-ip').val(data.nfcIp || '0.0.0.0');
                         $('#nfc-port').val(data.nfcPort || 2167);
+
+                        // PIN Settings
+                        const pinEnabled = Boolean(data.pinEnabled);
+                        $('#pin-enabled').prop('checked', pinEnabled);
+                        if (pinEnabled) {
+                            $('#pin-inputs-container').removeClass('hidden');
+                        } else {
+                            $('#pin-inputs-container').addClass('hidden');
+                        }
+                        $('#pin-code').val('');
+                        if (data.pinCode) {
+                            $('#pin-saved-badge').removeClass('hidden');
+                            $('#pin-code').attr('placeholder', '••••');
+                            $('#pin-hint').text('PIN configurato. Lascia vuoto per mantenerlo invariato, o inserisci un nuovo PIN a 4 cifre.');
+                        } else {
+                            $('#pin-saved-badge').addClass('hidden');
+                            $('#pin-code').attr('placeholder', 'es. 0707');
+                            $('#pin-hint').text('Inserisci un PIN a 4 cifre (es. 0707).');
+                        }
                     },
                     error: function() { showToast('Errore nel caricamento impostazioni ASD e NFC', 'danger'); }
                 });
@@ -908,6 +974,67 @@
             });
 
             $('#nfc-reset-btn').click(loadAllSettings);
+
+            // Gestione Form PIN
+            $('#pin-enabled').change(function() {
+                if ($(this).is(':checked')) {
+                    $('#pin-inputs-container').removeClass('hidden');
+                } else {
+                    $('#pin-inputs-container').addClass('hidden');
+                }
+            });
+
+            $('#toggle-pin-visibility').click(function() {
+                const input = $('#pin-code');
+                const isPassword = input.attr('type') === 'password';
+                input.attr('type', isPassword ? 'text' : 'password');
+                $('#toggle-pin-icon').replaceWith('<i data-lucide="' + (isPassword ? 'eye-off' : 'eye') + '" class="w-4 h-4" id="toggle-pin-icon"></i>');
+                if (window.lucide) lucide.createIcons();
+            });
+
+            $('#pin-form').submit(function(e) {
+                e.preventDefault();
+                const enabled = $('#pin-enabled').is(':checked');
+                const pinCode = $('#pin-code').val().trim();
+
+                if (enabled && pinCode && !/^\d{4}$/.test(pinCode)) {
+                    showToast('Il PIN deve essere esattamente di 4 cifre numeriche (es. 0707)', 'warning');
+                    return;
+                }
+
+                if (enabled && !pinCode && $('#pin-saved-badge').hasClass('hidden')) {
+                    showToast('Inserisci un PIN numerico a 4 cifre per abilitare la protezione', 'warning');
+                    return;
+                }
+
+                const payload = {
+                    pinEnabled: enabled
+                };
+                if (pinCode) {
+                    payload.pinCode = pinCode;
+                }
+
+                $('#pin-save-btn').prop('disabled', true).html('<div class="w-4 h-4 border-2 border-surface border-t-transparent rounded-full animate-spin"></div> Salvataggio...');
+
+                $.ajax({
+                    url: '/api/gym/settings',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(payload),
+                    success: function() {
+                        showToast('Impostazioni PIN aggiornate con successo!', 'success');
+                        // Reset session unlock flags in localStorage so updated PIN takes effect immediately
+                        sessionStorage.removeItem('legion_pin_unlocked_dashboard');
+                        sessionStorage.removeItem('legion_pin_unlocked_payments');
+                        loadAllSettings();
+                    },
+                    error: function() { showToast('Errore nel salvataggio impostazioni PIN', 'danger'); },
+                    complete: function() {
+                        $('#pin-save-btn').prop('disabled', false).html('<i data-lucide="save" class="w-4 h-4"></i> Salva PIN');
+                        if (window.lucide) lucide.createIcons();
+                    }
+                });
+            });
 
             // Toggle visibilità password SMTP
             $('#toggle-smtp-pwd').click(function() {
