@@ -3,10 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${title != null ? title + ' - LegionAsd' : 'LegionAsd'}">LegionAsd</title>
+    <title th:text="${title != null ? title + ' - GymFlow' : 'GymFlow'}">GymFlow</title>
     
     <!-- Tailwind CSS -->
     <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     
     <!-- Favicon -->
     <link rel="icon" type="image/png" th:href="@{/favicon.png}">
@@ -30,24 +33,24 @@
             z-index: 100000 !important;
         }
         .swal2-popup.gymflow-toast {
-            background-color: #1b1b1d !important;
-            border: 1px solid #303033 !important;
-            border-radius: 0.85rem !important;
+            background-color: #18181b !important;
+            border: 1px solid #27272a !important;
+            border-radius: 0.5rem !important;
             box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5) !important;
             padding: 0.75rem 1rem !important;
         }
         .swal2-popup.gymflow-modal {
-            background-color: #1b1b1d !important;
-            border: 1px solid #303033 !important;
-            border-radius: 1rem !important;
+            background-color: #18181b !important;
+            border: 1px solid #27272a !important;
+            border-radius: 0.625rem !important;
             box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.6) !important;
         }
         .swal2-popup.gymflow-modal .swal2-title {
-            color: #eeeeef !important;
+            color: #fafafa !important;
             font-size: 1.15rem !important;
         }
         .swal2-popup.gymflow-modal .swal2-html-container {
-            color: #a2a2a6 !important;
+            color: #a1a1aa !important;
             font-size: 0.9rem !important;
         }
     </style>
@@ -57,26 +60,28 @@
         <th:block th:replace="${additionalHead}"></th:block>
     </th:block>
 </head>
-<body class="bg-background text-foreground overflow-hidden h-screen flex flex-col font-sans antialiased">
+<body class="bg-background text-foreground overflow-hidden h-dvh flex flex-col font-sans antialiased">
+    <a class="skip-link" href="#main-content">Salta al contenuto principale</a>
     
     <!-- Only show sidebar and topbar if not on login page -->
-    <div th:if="${hideNav == null or hideNav == false}" class="flex h-screen overflow-hidden w-full">
+    <div th:if="${hideNav == null or hideNav == false}" class="flex h-dvh overflow-hidden w-full">
         <!-- Sidebar -->
         <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+        <button id="sidebar-backdrop" class="hidden fixed inset-0 z-30 bg-black/60 lg:hidden" type="button" aria-label="Chiudi navigazione"></button>
         
         <div class="flex flex-col flex-1 min-w-0 overflow-hidden relative">
             <!-- Topbar -->
             <div th:replace="~{fragments/topbar :: topbar}"></div>
             
             <!-- Main Content -->
-            <main class="flex-1 overflow-y-auto p-5" id="main-content">
+            <main class="flex-1 overflow-y-auto p-4 sm:p-5 lg:p-6" id="main-content" tabindex="-1">
                 <th:block th:replace="${content}"></th:block>
             </main>
         </div>
     </div>
 
     <!-- For Login page -->
-    <div th:if="${hideNav != null and hideNav == true}" class="flex h-screen items-center justify-center">
+    <div th:if="${hideNav != null and hideNav == true}" class="flex min-h-dvh items-center justify-center p-4">
         <th:block th:replace="${content}"></th:block>
     </div>
 

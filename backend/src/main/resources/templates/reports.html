@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="it" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(title='Report', hideNav=false, content=~{::div.reports-content})}">
 <body>
-<div class="reports-content space-y-5">
-    <div class="flex items-center justify-between flex-wrap gap-4">
+<div class="reports-content app-page">
+    <div class="page-header">
         <div>
-            <h1 class="text-xl font-semibold text-foreground">Report</h1>
-            <p class="text-sm text-foreground-muted mt-0.5">Esporta report in PDF ed elenchi dettagliati in Excel (XLSX)</p>
+            <h1 class="page-title">Report</h1>
+            <p class="page-subtitle">Esporta report in PDF ed elenchi dettagliati in Excel (XLSX)</p>
         </div>
         <div>
             <button id="download-clients-excel" class="btn-primary flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm border border-emerald-500/30">

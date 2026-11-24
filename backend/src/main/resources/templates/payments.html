@@ -1,67 +1,114 @@
 ﻿<!DOCTYPE html>
 <html lang="it" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(title='Incassi', hideNav=false, content=~{::div.payments-content})}">
 <body>
-    <div class="payments-content space-y-4">
-        <div class="flex items-center justify-between flex-wrap gap-3">
+    <div class="payments-content app-page">
+        <!-- Header -->
+        <div class="page-header stagger-item">
             <div>
-                <h1 class="text-xl font-semibold text-foreground">Incassi e Uscite</h1>
-                <p class="text-sm text-foreground-muted mt-0.5">Gestione pagamenti, incassi e spese</p>
+                <h1 class="page-title">Cassa &amp; Incassi</h1>
+                <p class="page-subtitle">Gestione entrate, uscite di cassa e bilancio</p>
             </div>
 
-            <div class="flex flex-wrap items-center gap-3">
-                <div class="flex items-center gap-2 bg-surface border border-surface-border rounded-lg px-3 py-2 shadow-sm">
-                    <i data-lucide="calendar" class="w-4 h-4 text-foreground-muted"></i>
-                    <input type="date" id="filter-date" class="bg-transparent text-sm border-none outline-none focus:ring-0 text-foreground p-0 cursor-pointer" title="Seleziona giorno" />
+            <div class="flex flex-wrap items-center gap-2.5">
+                <div class="flex items-center gap-2 bg-surface border border-surface-border rounded-lg px-3 py-1.5 shadow-sm">
+                    <i data-lucide="calendar" class="w-4 h-4 text-accent"></i>
+                    <input type="date" id="filter-date" class="bg-transparent text-xs sm:text-sm font-medium border-none outline-none focus:ring-0 text-foreground p-0 cursor-pointer" title="Seleziona giorno" />
                     <button id="clear-filter-btn" class="ml-1 text-foreground-muted hover:text-foreground hidden" title="Mostra tutti">
-                        <i data-lucide="x" class="w-4 h-4"></i>
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
                     </button>
                 </div>
 
-                <button id="open-export-modal-btn" class="btn-ghost flex items-center gap-2 border border-surface-border text-foreground hover:bg-surface-hover">
-                    <i data-lucide="file-text" class="w-[15px] h-[15px]"></i>
-                    Esporta PDF
+                <button id="open-export-modal-btn" class="btn-secondary flex items-center gap-2 text-xs">
+                    <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                    <span>Esporta PDF</span>
                 </button>
-                <button id="new-expense-btn" class="btn-ghost flex items-center gap-2 border border-danger/30 text-danger hover:bg-danger-bg">
-                    <i data-lucide="minus-circle" class="w-[15px] h-[15px]"></i>
-                    Nuova Uscita
+                <button id="new-expense-btn" class="btn-ghost border border-danger/30 text-danger hover:bg-danger/10 flex items-center gap-2 text-xs">
+                    <i data-lucide="minus-circle" class="w-3.5 h-3.5"></i>
+                    <span>Nuova Uscita</span>
                 </button>
-                <button id="new-payment-btn" class="btn-primary flex items-center gap-2">
-                    <i data-lucide="plus" class="w-[15px] h-[15px]"></i>
-                    Nuovo Incasso
+                <button id="new-payment-btn" class="btn-primary flex items-center gap-2 text-xs">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    <span>Nuovo Incasso</span>
                 </button>
             </div>
         </div>
 
-        <div class="card p-4 space-y-4">
-            <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs font-medium text-foreground-muted mr-1">Tipo</span>
-                <button type="button" class="type-filter-btn btn-ghost bg-surface-active text-foreground" data-type="ALL">Tutti</button>
-                <button type="button" class="type-filter-btn btn-ghost" data-type="INCOME">Incassi</button>
-                <button type="button" class="type-filter-btn btn-ghost" data-type="EXPENSE">Uscite</button>
+        <!-- Metrics Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 stagger-item">
+            <div class="card p-4 sm:p-5 flex flex-col justify-between hover:border-emerald-500/30 transition-colors">
+                <div class="flex items-center justify-between">
+                    <span class="stat-label">Totale Entrate</span>
+                    <div class="size-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+                        <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <strong id="total-income" class="stat-value text-emerald-400">€ 0,00</strong>
+                    <p class="text-[11px] text-foreground-subtle mt-0.5">Incassi del periodo filtrato</p>
+                </div>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs font-medium text-foreground-muted mr-1">Metodo</span>
-                <button type="button" class="method-filter-btn btn-ghost bg-surface-active text-foreground" data-method="ALL">Tutti</button>
-                <button type="button" class="method-filter-btn btn-ghost" data-method="CASH">Contanti</button>
-                <button type="button" class="method-filter-btn btn-ghost" data-method="CARD">Carta</button>
-                <button type="button" class="method-filter-btn btn-ghost" data-method="TRANSFER">Bonifico</button>
-                <button type="button" class="method-filter-btn btn-ghost" data-method="VOUCHER">Voucher</button>
+
+            <div class="card p-4 sm:p-5 flex flex-col justify-between hover:border-danger/30 transition-colors">
+                <div class="flex items-center justify-between">
+                    <span class="stat-label">Totale Uscite</span>
+                    <div class="size-8 rounded-lg bg-danger/10 border border-danger/20 flex items-center justify-center text-danger">
+                        <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <strong id="total-expense" class="stat-value text-danger">€ 0,00</strong>
+                    <p class="text-[11px] text-foreground-subtle mt-0.5">Spese registrate</p>
+                </div>
             </div>
-            <div class="flex flex-wrap gap-6 text-sm text-foreground-muted pt-1 border-t border-surface-border">
-                <span>Incassi: <strong id="total-income" class="text-success ml-1">â‚¬ 0,00</strong></span>
-                <span>Uscite: <strong id="total-expense" class="text-danger ml-1">â‚¬ 0,00</strong></span>
-                <span>Totale netto: <strong id="filtered-total" class="text-accent ml-1">â‚¬ 0,00</strong></span>
+
+            <div class="card p-4 sm:p-5 flex flex-col justify-between hover:border-accent/30 transition-colors">
+                <div class="flex items-center justify-between">
+                    <span class="stat-label">Bilancio Netto</span>
+                    <div class="size-8 rounded-lg bg-accent/10 border border-accent/20 flex items-center justify-center text-accent">
+                        <i data-lucide="scale" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <strong id="filtered-total" class="stat-value text-accent">€ 0,00</strong>
+                    <p class="text-[11px] text-foreground-subtle mt-0.5">Differenza cassa netta</p>
+                </div>
             </div>
         </div>
 
-        <div class="card overflow-hidden">
-            <div class="flex items-center gap-4 px-5 py-2.5 border-b border-surface-border bg-background-tertiary">
-                <div class="w-24 shrink-0 text-xs font-medium text-foreground-muted">Data</div>
-                <div class="w-20 shrink-0 text-xs font-medium text-foreground-muted">Tipo</div>
-                <div class="flex-1 min-w-0 text-xs font-medium text-foreground-muted">Cliente</div>
-                <div class="w-28 shrink-0 text-xs font-medium text-foreground-muted">Importo</div>
-                <div class="w-24 shrink-0 text-xs font-medium text-foreground-muted">Metodo</div>
-                <div class="flex-1 min-w-0 text-xs font-medium text-foreground-muted">Note</div>
+        <!-- Filters card -->
+        <div class="card p-4 space-y-3 stagger-item">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-[11px] font-semibold text-foreground-subtle uppercase tracking-wider mr-1">Tipo:</span>
+                    <div class="inline-flex rounded-lg border border-surface-border bg-background p-0.5">
+                        <button type="button" class="type-filter-btn px-3 py-1 rounded-md text-xs font-medium transition-colors bg-surface-active text-foreground" data-type="ALL">Tutti</button>
+                        <button type="button" class="type-filter-btn px-3 py-1 rounded-md text-xs font-medium transition-colors text-foreground-muted hover:text-foreground" data-type="INCOME">Incassi</button>
+                        <button type="button" class="type-filter-btn px-3 py-1 rounded-md text-xs font-medium transition-colors text-foreground-muted hover:text-foreground" data-type="EXPENSE">Uscite</button>
+                    </div>
+                </div>
+                
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-[11px] font-semibold text-foreground-subtle uppercase tracking-wider mr-1">Metodo:</span>
+                    <div class="inline-flex rounded-lg border border-surface-border bg-background p-0.5">
+                        <button type="button" class="method-filter-btn px-3 py-1 rounded-md text-xs font-medium transition-colors bg-surface-active text-foreground" data-method="ALL">Tutti</button>
+                        <button type="button" class="method-filter-btn px-3 py-1 rounded-md text-xs font-medium transition-colors text-foreground-muted hover:text-foreground" data-method="CASH">Contanti</button>
+                        <button type="button" class="method-filter-btn px-3 py-1 rounded-md text-xs font-medium transition-colors text-foreground-muted hover:text-foreground" data-method="CARD">Carta</button>
+                        <button type="button" class="method-filter-btn px-3 py-1 rounded-md text-xs font-medium transition-colors text-foreground-muted hover:text-foreground" data-method="TRANSFER">Bonifico</button>
+                        <button type="button" class="method-filter-btn px-3 py-1 rounded-md text-xs font-medium transition-colors text-foreground-muted hover:text-foreground" data-method="VOUCHER">Voucher</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table Card -->
+        <div class="card overflow-hidden stagger-item">
+            <div class="flex items-center gap-4 px-6 py-3.5 border-b border-surface-border bg-surface-hover/20 text-[10px] font-bold text-foreground-subtle tracking-wider uppercase select-none">
+                <div class="w-24 shrink-0">Data</div>
+                <div class="w-20 shrink-0">Tipo</div>
+                <div class=d"flex-1 min-w-0">Cliente</div>
+                <div class="w-28 shrink-0">Importo</div>
+                <div class="w-24 shrink-0">Metodo</div>
+                <div class="flex-1 min-w-0">Note</div>
                 <div class="w-12 shrink-0"></div>
             </div>
             <div id="payments-list" class="divide-y divide-surface-border">
@@ -184,7 +231,6 @@
                 $('#clear-filter-btn').removeClass('hidden');
                 let selectedMethod = 'ALL';
                 let selectedType = 'ALL';
-                let clientsLoaded = false;
 
                 document.getElementById('payment-date').valueAsDate = new Date();
 
@@ -304,7 +350,6 @@
                 });
 
                 function openPaymentModal(type) {
-                    loadClients();
                     $('#payment-type').val(type);
                     const isExpense = type === 'EXPENSE';
                     $('#payment-modal-title').text(isExpense ? 'Nuova Uscita' : 'Nuovo Incasso');
@@ -371,7 +416,7 @@
                                 const methodStr = p.method === 'CASH' ? 'Contanti' : p.method === 'CARD' ? 'Carta' : p.method === 'TRANSFER' ? 'Bonifico' : 'Voucher';
                                 const signed = signedAmount(p);
                                 const amountClass = p.type === 'EXPENSE' ? 'text-danger' : 'text-accent';
-                                const amountText = (p.type === 'EXPENSE' ? 'âˆ’ ' : '') + formatEuro(Math.abs(typeof p.amount === 'number' ? p.amount : parseFloat(p.amount || 0)));
+                                const amountText = (p.type === 'EXPENSE' ? '' : '') + formatEuro(Math.abs(typeof p.amount === 'number' ? p.amount : parseFloat(p.amount || 0)));
                                 const discount = typeof p.discountAmount === 'number' ? p.discountAmount : parseFloat(p.discountAmount || 0);
                                 const typeLabel = p.type === 'EXPENSE'
                                     ? '<span class="badge badge-danger">Uscita</span>'

@@ -130,7 +130,7 @@ class CacheDeclarativeTest {
 
         Gym gym = new Gym();
         gym.setId(gymId);
-        gym.setName("Legion Gym");
+        gym.setName("GymFlow Gym");
         gym.setSettings(new java.util.HashMap<>(Map.of(
             "emailTemplates", List.of(Map.of("id", "tmpl-1", "name", "Test Tmpl")),
             "expirationTemplates", List.of(Map.of("id", "client-welcome", "name", "Welcome"))

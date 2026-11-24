@@ -27,8 +27,15 @@ public class ReportService {
 
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-    private static final Color GOLD = new Color(232, 200, 74);
-    private static final Color DARK = new Color(30, 30, 36);
+    private static final Color COLOR_PRIMARY = new Color(79, 70, 229);   // GymFlow Indigo
+    private static final Color COLOR_DARK = new Color(15, 23, 42);       // Slate 900
+    private static final Color COLOR_SLATE = new Color(30, 41, 59);      // Slate 800
+    private static final Color COLOR_MUTED = new Color(100, 116, 139);   // Slate 500
+    private static final Color COLOR_BORDER = new Color(226, 232, 240);  // Slate 200
+    private static final Color COLOR_BG = new Color(248, 250, 252);      // Slate 50
+    private static final Color COLOR_SUCCESS = new Color(21, 128, 61);   // Emerald 700
+    private static final Color COLOR_DANGER = new Color(185, 28, 28);    // Red 700
+    private static final Color COLOR_WARNING = new Color(180, 83, 9);    // Amber 700
 
     private final GymRepository gymRepository;
     private final SubscriptionRepository subscriptionRepository;
@@ -136,63 +143,106 @@ public class ReportService {
     }
 
     private void addHeader(Document document, Gym gym, String title, String period) throws DocumentException {
-        PdfPTable table = new PdfPTable(new float[]{1, 1});
+        PdfPTable table = new PdfPTable(new float[]{1.2f, 1f});
         table.setWidthPercentage(100);
+        
         PdfPCell left = noBorder();
-        left.addElement(new Paragraph(gym.getName().toUpperCase(), font(13, Font.BOLD, GOLD)));
-        left.addElement(new Paragraph(value(gym.getAddress()), font(9, Font.NORMAL, Color.GRAY)));
+        left.addElement(new Paragraph(gym.getName().toUpperCase(), font(13, Font.BOLD, COLOR_PRIMARY)));
+        if (gym.getAddress() != null && !gym.getAddress().isBlank()) {
+            left.addElement(new Paragraph(gym.getAddress(), font(9, Font.NORMAL, COLOR_MUTED)));
+        }
+        if (gym.getPhone() != null || gym.getEmail() != null) {
+            String contact = (gym.getPhone() != null ? gym.getPhone() : "") + 
+                             (gym.getPhone() != null && gym.getEmail() != null ? " | " : "") + 
+                             (gym.getEmail() != null ? gym.getEmail() : "");
+            left.addElement(new Paragraph(contact, font(8.5f, Font.NORMAL, COLOR_MUTED)));
+        }
         table.addCell(left);
+        
         PdfPCell right = noBorder();
-        Paragraph heading = new Paragraph(title, font(18, Font.BOLD, DARK));
+        Paragraph heading = new Paragraph(title, font(17, Font.BOLD, COLOR_DARK));
         heading.setAlignment(Element.ALIGN_RIGHT);
         right.addElement(heading);
-        Paragraph subtitle = new Paragraph(period, font(9, Font.NORMAL, Color.GRAY));
+        Paragraph subtitle = new Paragraph(period, font(9, Font.NORMAL, COLOR_MUTED));
         subtitle.setAlignment(Element.ALIGN_RIGHT);
         right.addElement(subtitle);
         table.addCell(right);
         table.setSpacingAfter(8);
         document.add(table);
+
+        // Solid Indigo accent bar
         PdfPTable line = new PdfPTable(1);
         line.setWidthPercentage(100);
         PdfPCell cell = new PdfPCell();
         cell.setBorder(Rectangle.NO_BORDER);
-        cell.setBackgroundColor(GOLD);
-        cell.setFixedHeight(2);
+        cell.setBackgroundColor(COLOR_PRIMARY);
+        cell.setFixedHeight(2.5f);
         line.addCell(cell);
-        line.setSpacingAfter(12);
+        line.setSpacingAfter(10);
         document.add(line);
     }
 
     private void addSummary(Document document, int count) throws DocumentException {
-        Paragraph p = new Paragraph("Totale risultati: " + count, font(10, Font.BOLD, DARK));
-        p.setSpacingAfter(10);
-        document.add(p);
+        PdfPTable card = new PdfPTable(1);
+        card.setWidthPercentage(100);
+        card.setSpacingAfter(12);
+
+        PdfPCell cell = new PdfPCell();
+        cell.setBackgroundColor(COLOR_BG);
+        cell.setBorderColor(COLOR_BORDER);
+        cell.setBorderWidth(1f);
+        cell.setPadding(7f);
+
+        Paragraph p = new Paragraph("TOTALE RECORD ESTRATTI: " + count, font(9, Font.BOLD, COLOR_PRIMARY));
+        cell.addElement(p);
+        card.addCell(cell);
+        document.add(card);
     }
 
     private void addTable(Document document, List<String> headers, List<List<String>> rows) throws DocumentException {
         PdfPTable table = new PdfPTable(headers.size());
         table.setWidthPercentage(100);
         table.setHeaderRows(1);
+
         for (String header : headers) {
-            PdfPCell cell = new PdfPCell(new Phrase(header, font(9, Font.BOLD, Color.WHITE)));
-            cell.setBackgroundColor(DARK);
-            cell.setPadding(7);
+            PdfPCell cell = new PdfPCell(new Phrase(header.toUpperCase(), font(8.5f, Font.BOLD, Color.WHITE)));
+            cell.setBackgroundColor(COLOR_SLATE);
+            cell.setPadding(6.5f);
+            cell.setBorderColor(new Color(51, 65, 85));
             table.addCell(cell);
         }
+
         if (rows.isEmpty()) {
-            PdfPCell empty = new PdfPCell(new Phrase("Nessun risultato per i filtri selezionati.", font(10, Font.NORMAL, Color.GRAY)));
+            PdfPCell empty = new PdfPCell(new Phrase("Nessun risultato disponibile per i filtri selezionati.", font(9.5f, Font.NORMAL, COLOR_MUTED)));
             empty.setColspan(headers.size());
-            empty.setPadding(16);
+            empty.setPadding(18);
             empty.setHorizontalAlignment(Element.ALIGN_CENTER);
+            empty.setBackgroundColor(COLOR_BG);
+            empty.setBorderColor(COLOR_BORDER);
             table.addCell(empty);
         } else {
             int index = 0;
             for (List<String> row : rows) {
+                Color rowBg = (index % 2 == 1) ? COLOR_BG : Color.WHITE;
                 for (String value : row) {
-                    PdfPCell cell = new PdfPCell(new Phrase(value, font(8, Font.NORMAL, DARK)));
-                    cell.setPadding(6);
-                    cell.setBorderColor(new Color(225, 225, 230));
-                    if (index % 2 == 1) cell.setBackgroundColor(new Color(248, 248, 250));
+                    Color textColor = COLOR_DARK;
+                    int fontStyle = Font.NORMAL;
+
+                    if ("Valido".equalsIgnoreCase(value) || "Consentito".equalsIgnoreCase(value) || "Attivo".equalsIgnoreCase(value)) {
+                        textColor = COLOR_SUCCESS;
+                        fontStyle = Font.BOLD;
+                    } else if ("Scaduto".equalsIgnoreCase(value) || "Negato".equalsIgnoreCase(value) || "Inattivo".equalsIgnoreCase(value)) {
+                        textColor = COLOR_DANGER;
+                        fontStyle = Font.BOLD;
+                    } else if ("In scadenza".equalsIgnoreCase(value)) {
+                        textColor = COLOR_WARNING;
+                        fontStyle = Font.BOLD;
+                    }
+
+                    PdfPCell cell = new PdfPCell(new Phrase(value, font(8.5f, fontStyle, textColor)));
+                    cell.setPadding(6f);
+                    cell.setBorderColor(COLOR_BORDER);
+                    cell.setBackgroundColor(rowBg);
                     table.addCell(cell);
                 }
                 index++;
@@ -238,11 +288,18 @@ public class ReportService {
         private final String gymName;
         Footer(String gymName) { this.gymName = gymName; }
         @Override public void onEndPage(PdfWriter writer, Document document) {
-            Font footer = font(8, Font.NORMAL, Color.GRAY);
-            ColumnText.showTextAligned(writer.getDirectContent(), Element.ALIGN_LEFT,
-                new Phrase(gymName + " — Report gestionale", footer), document.left(), document.bottom() - 20, 0);
-            ColumnText.showTextAligned(writer.getDirectContent(), Element.ALIGN_RIGHT,
-                new Phrase("Pagina " + writer.getPageNumber(), footer), document.right(), document.bottom() - 20, 0);
+            PdfContentByte cb = writer.getDirectContent();
+            cb.setColorStroke(new Color(226, 232, 240));
+            cb.setLineWidth(0.5f);
+            cb.moveTo(document.left(), document.bottom() - 8);
+            cb.lineTo(document.right(), document.bottom() - 8);
+            cb.stroke();
+
+            Font footer = font(8, Font.NORMAL, COLOR_MUTED);
+            ColumnText.showTextAligned(cb, Element.ALIGN_LEFT,
+                new Phrase(gymName + " — Documento Gestionale Ufficiale", footer), document.left(), document.bottom() - 19, 0);
+            ColumnText.showTextAligned(cb, Element.ALIGN_RIGHT,
+                new Phrase("Pagina " + writer.getPageNumber(), footer), document.right(), document.bottom() - 19, 0);
         }
     }
 }

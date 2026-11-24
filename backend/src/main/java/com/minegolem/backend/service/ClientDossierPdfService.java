@@ -32,12 +32,12 @@ public class ClientDossierPdfService {
     private final ClientDossierNoteRepository notesRepo;
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-    private static final Color PRIMARY_DARK = new Color(20, 20, 28);
-    private static final Color ACCENT_GOLD = new Color(212, 175, 55);
-    private static final Color BG_LIGHT = new Color(248, 249, 250);
-    private static final Color BORDER_GRAY = new Color(225, 228, 232);
-    private static final Color TEXT_DARK = new Color(35, 35, 45);
-    private static final Color TEXT_MUTED = new Color(105, 110, 120);
+    private static final Color PRIMARY_DARK = new Color(15, 23, 42);
+    private static final Color ACCENT_INDIGO = new Color(79, 70, 229);
+    private static final Color BG_LIGHT = new Color(248, 250, 252);
+    private static final Color BORDER_GRAY = new Color(226, 232, 240);
+    private static final Color TEXT_DARK = new Color(30, 41, 59);
+    private static final Color TEXT_MUTED = new Color(100, 116, 139);
 
     @Transactional(readOnly = true)
     public void generate(
@@ -72,14 +72,15 @@ public class ClientDossierPdfService {
         PdfWriter.getInstance(doc, response.getOutputStream());
         doc.open();
 
-        Font fontGym = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12, ACCENT_GOLD);
+        Font fontGym = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 13, ACCENT_INDIGO);
         Font fontTitle = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 18, PRIMARY_DARK);
-        Font fontSubtitle = FontFactory.getFont(FontFactory.HELVETICA, 9, TEXT_MUTED);
-        Font fontSecTitle = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12, PRIMARY_DARK);
-        Font fontSubSec = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9, PRIMARY_DARK);
+        Font fontSubtitle = FontFactory.getFont(FontFactory.HELVETICA, 9.5f, TEXT_MUTED);
+        Font fontSecTitle = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11, PRIMARY_DARK);
+        Font fontSubSec = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8.5f, PRIMARY_DARK);
         Font fontBody = FontFactory.getFont(FontFactory.HELVETICA, 8.5f, TEXT_DARK);
         Font fontBodyBold = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8.5f, TEXT_DARK);
         Font fontSmall = FontFactory.getFont(FontFactory.HELVETICA, 7.5f, TEXT_MUTED);
+        Font fontHeaderWhite = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8.5f, Color.WHITE);
 
         // Header
         Paragraph pGym = new Paragraph(gym.getName().toUpperCase(), fontGym);
@@ -97,8 +98,19 @@ public class ClientDossierPdfService {
             periodStr = "Fino al: " + toDate.format(DATE_FMT);
         }
         Paragraph pSub = new Paragraph("Generato il: " + LocalDate.now().format(DATE_FMT) + "   |   " + periodStr, fontSubtitle);
-        pSub.setSpacingAfter(14);
+        pSub.setSpacingAfter(8);
         doc.add(pSub);
+
+        // Accent Line
+        PdfPTable lineTable = new PdfPTable(1);
+        lineTable.setWidthPercentage(100);
+        lineTable.setSpacingAfter(14f);
+        PdfPCell lineCell = new PdfPCell();
+        lineCell.setBackgroundColor(ACCENT_INDIGO);
+        lineCell.setFixedHeight(2.5f);
+        lineCell.setBorder(PdfPCell.NO_BORDER);
+        lineTable.addCell(lineCell);
+        doc.add(lineTable);
 
         // 1. Anagrafica & Obiettivi
         ClientDossierProfile profile = profileRepo.findByUserId(userId).orElse(null);
@@ -162,10 +174,10 @@ public class ClientDossierPdfService {
                 tProg.setWidths(new float[]{1.5f, 1.5f, 3.5f, 2f});
                 tProg.setSpacingAfter(12);
 
-                addHeaderCell(tProg, "Data Inizio", fontSubSec);
-                addHeaderCell(tProg, "Data Revisione", fontSubSec);
-                addHeaderCell(tProg, "Modifiche Effettuate", fontSubSec);
-                addHeaderCell(tProg, "Coach Responsabile", fontSubSec);
+                addHeaderCell(tProg, "DATA INIZIO", fontHeaderWhite);
+                addHeaderCell(tProg, "DATA REVISIONE", fontHeaderWhite);
+                addHeaderCell(tProg, "MODIFICHE EFFETTUATE", fontHeaderWhite);
+                addHeaderCell(tProg, "COACH RESPONSABILE", fontHeaderWhite);
 
                 for (ClientDossierProgram prog : progs) {
                     addBodyCell(tProg, prog.getStartDate() != null ? prog.getStartDate().format(DATE_FMT) : "—", fontBody);
@@ -258,7 +270,7 @@ public class ClientDossierPdfService {
         }
 
         // Footer
-        Paragraph footer = new Paragraph("Documento riservato e confidenziale — GymFlow Legion System", fontSmall);
+        Paragraph footer = new Paragraph("Documento riservato e confidenziale — GymFlow System", fontSmall);
         footer.setAlignment(Element.ALIGN_CENTER);
         footer.setSpacingBefore(15);
         doc.add(footer);
@@ -280,9 +292,9 @@ public class ClientDossierPdfService {
 
     private void addHeaderCell(PdfPTable table, String text, Font font) {
         PdfPCell c = new PdfPCell(new Phrase(text, font));
-        c.setPadding(6);
-        c.setBackgroundColor(new Color(235, 238, 242));
-        c.setBorderColor(BORDER_GRAY);
+        c.setPadding(6.5f);
+        c.setBackgroundColor(new Color(30, 41, 59));
+        c.setBorderColor(new Color(51, 65, 85));
         table.addCell(c);
     }
 

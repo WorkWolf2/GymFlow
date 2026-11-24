@@ -9,14 +9,16 @@
 
 <body>
 
-<div th:fragment="emails" class="space-y-6">
+<div th:fragment="emails" class="app-page">
 
     <!-- HEADER -->
-    <div>
-        <h1 class="text-xl font-semibold text-foreground">Comunicazioni Email</h1>
-        <p class="text-sm text-foreground-muted mt-0.5">
+    <div class="page-header">
+        <div>
+        <h1 class="page-title">Comunicazioni Email</h1>
+        <p class="page-subtitle">
             Invia messaggi personalizzati ai tuoi clienti o a indirizzi esterni.
         </p>
+        </div>
     </div>
 
     <!-- MAIN GRID -->
@@ -276,8 +278,8 @@
                                     category: 'Abbonamento',
                                     icon: 'dumbbell',
                                     colorClass: 'text-accent',
-                                    subject: 'Avviso abbonamento in scadenza - LegionAsd',
-                                    body: "Ciao {name},<br><br>Ti ricordiamo che il tuo abbonamento presso la nostra struttura <strong>LegionAsd</strong> è in scadenza.<br><br>Ti invitiamo a passare in reception al più presto per effettuare il rinnovo ed evitare l'interruzione dei servizi.<br><br>Un cordiale saluto,<br>Lo staff di LegionAsd"
+                                    subject: 'Avviso abbonamento in scadenza - GymFlow',
+                                    body: "Ciao {name},<br><br>Ti ricordiamo che il tuo abbonamento presso la nostra struttura <strong>GymFlow</strong> è in scadenza.<br><br>Ti invitiamo a passare in reception al più presto per effettuare il rinnovo ed evitare l'interruzione dei servizi.<br><br>Un cordiale saluto,<br>Lo staff di GymFlow"
                                 },
                                 {
                                     id: 'default-2',
@@ -285,8 +287,8 @@
                                     category: 'Salute',
                                     icon: 'activity',
                                     colorClass: 'text-danger',
-                                    subject: 'Scadenza Certificato Medico obbligatorio - LegionAsd',
-                                    body: "Ciao {name},<br><br>Ti ricordiamo che il tuo <strong>certificato medico di idoneità all'attività sportiva</strong> è scaduto o scadrà a breve.<br><br>Ti preghiamo di consegnare la copia aggiornata alla reception.<br><br>A presto,<br>La Direzione di LegionAsd"
+                                    subject: 'Scadenza Certificato Medico obbligatorio - GymFlow',
+                                    body: "Ciao {name},<br><br>Ti ricordiamo che il tuo <strong>certificato medico di idoneità all'attività sportiva</strong> è scaduto o scadrà a breve.<br><br>Ti preghiamo di consegnare la copia aggiornata alla reception.<br><br>A presto,<br>La Direzione di GymFlow"
                                 },
                                 {
                                     id: 'default-3',
@@ -294,8 +296,8 @@
                                     category: 'Iscrizione',
                                     icon: 'sparkles',
                                     colorClass: 'text-success',
-                                    subject: 'Benvenuto in LegionAsd! Iniziamo insieme',
-                                    body: "Ciao {name},<br><br>Siamo davvero entusiasti di darti il benvenuto nella nostra famiglia!<br><br>La tua iscrizione è ora attiva. Il nostro staff è a tua completa disposizione.<br><br>Ci vediamo in palestra!<br><br>Il Team di LegionAsd"
+                                    subject: 'Benvenuto in GymFlow! Iniziamo insieme',
+                                    body: "Ciao {name},<br><br>Siamo davvero entusiasti di darti il benvenuto nella nostra famiglia!<br><br>La tua iscrizione è ora attiva. Il nostro staff è a tua completa disposizione.<br><br>Ci vediamo in palestra!<br><br>Il Team di GymFlow"
                                 },
                                 {
                                     id: 'default-4',

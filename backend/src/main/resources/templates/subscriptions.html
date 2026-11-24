@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="it" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(title='Abbonamenti', hideNav=false, content=~{::div.subscriptions-content})}">
 <body>
-    <div class="subscriptions-content space-y-4">
-        <div class="flex items-center justify-between">
+    <div class="subscriptions-content app-page">
+        <div class="page-header">
             <div>
-                <h1 class="text-xl font-semibold text-foreground">Piani di Abbonamento</h1>
-                <p class="text-sm text-foreground-muted mt-0.5">Configura i piani disponibili per i clienti</p>
+                <h1 class="page-title">Piani di Abbonamento</h1>
+                <p class="page-subtitle">Configura i piani disponibili per i clienti</p>
             </div>
             <button id="new-sub-btn" class="btn-primary flex items-center gap-2">
                 <i data-lucide="plus" class="w-[15px] h-[15px]"></i>
@@ -13,21 +13,21 @@
             </button>
         </div>
 
-        <div class="card overflow-hidden">
-            <div class="flex items-center gap-4 px-5 py-2.5 border-b border-surface-border bg-background-tertiary">
-                <div class="flex-1 text-xs font-medium text-foreground-muted">Nome Piano</div>
-                <div class="w-32 text-xs font-medium text-foreground-muted">Tipo</div>
-                <div class="flex-1 text-xs font-medium text-foreground-muted">Prezzo</div>
-                <div class="flex-1 text-xs font-medium text-foreground-muted">Scadenza</div>
-                <div class="w-20 shrink-0"></div>
+        <div class="card overflow-hidden stagger-item">
+            <div class="flex items-center gap-4 px-6 py-3.5 border-b border-surface-border bg-surface-hover/20 text-[10px] font-bold text-foreground-subtle tracking-wider uppercase select-none">
+                <div class="flex-1">Nome Piano</div>
+                <div class="w-32">Tipo</div>
+                <div class="flex-1">Prezzo</div>
+                <div class="flex-1">Scadenza / Validità</div>
+                <div class="w-20 shrink-0 text-right">Azioni</div>
             </div>
             <div id="subscriptions-list" class="divide-y divide-surface-border">
                 <p class="px-5 py-8 text-center text-sm text-foreground-subtle">Caricamento in corso...</p>
             </div>
         </div>
 
-        <div id="subscription-modal" class="fixed inset-0 bg-background/80 z-50 hidden flex items-center justify-center p-4">
-            <div class="bg-surface border border-surface-border rounded shadow-card w-full max-w-md overflow-hidden animate-slide-up">
+        <div id="subscription-modal" class="modal-overlay hidden">
+            <div class="modal-panel max-w-md">
                 <div class="flex items-center justify-between px-6 py-4 border-b border-surface-border">
                     <h2 id="modal-title" class="text-lg font-semibold text-foreground">Nuovo Piano / Pacchetto</h2>
                     <button class="close-modal text-foreground-muted hover:text-foreground transition-colors">

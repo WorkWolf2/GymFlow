@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(title='Impostazioni', hideNav=false, content=~{::div.settings-content})}">
 <body>
-<div class="settings-content space-y-6 max-w-4xl mx-auto p-6">
+<div class="settings-content app-page max-w-4xl p-0">
 
     <div class="flex items-center justify-between border-b border-surface-border pb-4">
         <div>
@@ -110,7 +110,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div class="sm:col-span-2">
                     <label class="block text-xs font-medium text-foreground-muted mb-1" for="asd-name">Denominazione Completa ASD *</label>
-                    <input type="text" id="asd-name" class="input" placeholder="es. ASD GymFlow Legion Sport & Fitness" required />
+                    <input type="text" id="asd-name" class="input" placeholder="es. ASD GymFlow Sport & Fitness" required />
                 </div>
                 <div class="sm:col-span-2">
                     <label class="block text-xs font-medium text-foreground-muted mb-1" for="asd-legal-address">Sede Legale Completa *</label>
@@ -1024,8 +1024,8 @@
                     success: function() {
                         showToast('Impostazioni PIN aggiornate con successo!', 'success');
                         // Reset session unlock flags in localStorage so updated PIN takes effect immediately
-                        sessionStorage.removeItem('legion_pin_unlocked_dashboard');
-                        sessionStorage.removeItem('legion_pin_unlocked_payments');
+                        sessionStorage.removeItem('gymflow_pin_unlocked_dashboard');
+                        sessionStorage.removeItem('gymflow_pin_unlocked_payments');
                         loadAllSettings();
                     },
                     error: function() { showToast('Errore nel salvataggio impostazioni PIN', 'danger'); },

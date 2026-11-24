@@ -65,6 +65,8 @@ public class AccessBridgeWebSocketHandler extends TextWebSocketHandler {
 
         if ("SCAN".equals(type)) {
             handleScan(session, payload);
+        } else if ("SYNC_CARDS".equals(type)) {
+            handleSyncCards(session, gymId);
         } else if ("COMMAND_RESULT".equals(type)) {
             log.info("Bridge command result gym={} commandId={} success={}", gymId,
                 payload.path("commandId").asText(), payload.path("success").asBoolean());
@@ -147,6 +149,19 @@ public class AccessBridgeWebSocketHandler extends TextWebSocketHandler {
                 "type", "SCAN_RESULT", "requestId", requestId,
                 "result", Map.of("granted", false, "command", "DENY", "message", "Errore validazione accesso")
             ));
+        }
+    }
+
+    private void handleSyncCards(WebSocketSession session, UUID gymId) {
+        try {
+            var cards = accessService.getCardsForBridgeSync(gymId);
+            send(session, Map.of(
+                "type", "CARDS_SYNC",
+                "cards", cards
+            ));
+            log.info("Sent {} cards for offline fallback sync to bridge (gym {})", cards.size(), gymId);
+        } catch (Exception e) {
+            log.error("Cannot sync cards for bridge (gym {})", gymId, e);
         }
     }
 

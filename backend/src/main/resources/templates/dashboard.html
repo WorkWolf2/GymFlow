@@ -9,73 +9,108 @@
 
 <body>
 
-<div th:fragment="dashboard" class="dashboard-content space-y-5">
+<div th:fragment="dashboard" class="dashboard-content app-page">
 
     <!-- HEADER -->
-    <div class="flex items-end justify-between gap-4 stagger-item">
-        <h1 class="text-xl font-semibold text-foreground">Dashboard</h1>
-        <p class="text-sm text-foreground-muted">Aggiornata automaticamente</p>
+    <div class="page-header stagger-item">
+        <div>
+            <h1 class="page-title">Panoramica Generale</h1>
+            <p class="page-subtitle">Dati aggiornati in tempo reale dal sistema tornelli e cassa</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-surface border border-surface-border text-foreground-muted">
+                <span class="size-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                Sincronizzato
+            </span>
+        </div>
     </div>
 
-    <!-- SUMMARY -->
-    <div class="card overflow-hidden stagger-item">
-        <div class="grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-surface-border">
-
-        <div class="p-4">
-            <div>
-                <p class="text-sm text-foreground-muted mb-1">Clienti attivi</p>
-                <p id="stat-active-users" class="text-2xl font-semibold text-foreground tabular-nums">-</p>
+    <!-- SUMMARY METRICS -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 stagger-item">
+        <!-- Clienti attivi -->
+        <div class="card p-4 sm:p-5 flex flex-col justify-between hover:border-white/[0.14] hover:shadow-card-hover transition-all duration-200">
+            <div class="flex items-center justify-between">
+                <span class="stat-label">Clienti attivi</span>
+                <div class="size-8 rounded-lg bg-accent/10 border border-accent/20 flex items-center justify-center text-accent">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                </div>
+            </div>
+            <div class="mt-3">
+                <p id="stat-active-users" class="stat-value">-</p>
+                <p class="text-[11px] text-foreground-subtle mt-0.5">Iscritti regolari</p>
             </div>
         </div>
 
-        <div class="p-4">
-            <div>
-                <p class="text-sm text-foreground-muted mb-1">Accessi oggi</p>
-                <p id="stat-accesses-today" class="text-2xl font-semibold text-foreground tabular-nums">-</p>
+        <!-- Accessi oggi -->
+        <div class="card p-4 sm:p-5 flex flex-col justify-between hover:border-white/[0.14] hover:shadow-card-hover transition-all duration-200">
+            <div class="flex items-center justify-between">
+                <span class="stat-label">Accessi oggi</span>
+                <div class="size-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+                    <i data-lucide="door-open" class="w-4 h-4"></i>
+                </div>
+            </div>
+            <div class="mt-3">
+                <p id="stat-accesses-today" class="stat-value text-emerald-400">-</p>
+                <p class="text-[11px] text-foreground-subtle mt-0.5">Transiti tornello validati</p>
             </div>
         </div>
 
-        <div class="p-4">
-            <div>
-                <p class="text-sm text-foreground-muted mb-1">Incassi oggi</p>
-                <p id="stat-revenue-today" class="text-2xl font-semibold text-accent tabular-nums">-</p>
+        <!-- Incassi oggi -->
+        <div class="card p-4 sm:p-5 flex flex-col justify-between hover:border-white/[0.14] hover:shadow-card-hover transition-all duration-200">
+            <div class="flex items-center justify-between">
+                <span class="stat-label">Incassi oggi</span>
+                <div class="size-8 rounded-lg bg-accent/10 border border-accent/20 flex items-center justify-center text-accent">
+                    <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
+                </div>
+            </div>
+            <div class="mt-3">
+                <p id="stat-revenue-today" class="stat-value text-accent">-</p>
+                <p class="text-[11px] text-foreground-subtle mt-0.5">Entrate giornaliere</p>
             </div>
         </div>
 
-        <div class="p-4">
-            <div>
-                <p class="text-sm text-foreground-muted mb-1">Uscite oggi</p>
-                <p id="stat-expenses-today" class="text-2xl font-semibold text-danger tabular-nums">-</p>
+        <!-- Uscite oggi -->
+        <div class="card p-4 sm:p-5 flex flex-col justify-between hover:border-white/[0.14] hover:shadow-card-hover transition-all duration-200">
+            <div class="flex items-center justify-between">
+                <span class="stat-label">Uscite oggi</span>
+                <div class="size-8 rounded-lg bg-danger/10 border border-danger/20 flex items-center justify-center text-danger">
+                    <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                </div>
             </div>
-        </div>
+            <div class="mt-3">
+                <p id="stat-expenses-today" class="stat-value text-danger">-</p>
+                <p class="text-[11px] text-foreground-subtle mt-0.5">Spese registrate</p>
+            </div>
         </div>
     </div>
 
     <!-- ALERTS -->
-    <div id="expiring-alerts" class="grid grid-cols-1 sm:grid-cols-2 gap-4 hidden stagger-item">
+    <div id="expiring-alerts" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 hidden stagger-item">
 
         <button type="button" id="alert-subscriptions"
-             class="card p-4 min-h-20 flex items-center gap-3 hidden text-left w-full cursor-pointer hover:bg-surface-hover active:scale-[0.96] transition-[scale,background-color,box-shadow] duration-150 ease-out">
-
-            <div>
-                <p class="text-sm font-medium text-foreground">
-                    <span id="expiring-subs-count" class="tabular-nums">0</span> abbonamenti in scadenza
-                </p>
-                <p class="text-xs text-foreground-muted">Nei prossimi 7 giorni</p>
+             class="card p-4 min-h-20 flex items-center gap-3.5 hidden text-left w-full cursor-pointer hover:border-warning/30 hover:bg-warning/[0.03] active:scale-[0.98] transition-all duration-150">
+            <div class="size-10 rounded-xl bg-warning/10 border border-warning/25 flex items-center justify-center text-warning shrink-0">
+                <i data-lucide="calendar-clock" class="w-5 h-5"></i>
             </div>
-
+            <div>
+                <p class="text-sm font-semibold text-foreground">
+                    <span id="expiring-subs-count" class="tabular-nums font-bold text-warning">0</span> abbonamenti in scadenza
+                </p>
+                <p class="text-xs text-foreground-muted mt-0.5">In scadenza nei prossimi 7 giorni &bull; Clicca per gestire</p>
+            </div>
         </button>
 
         <button type="button" id="alert-certs"
-             class="card p-4 min-h-20 flex items-center gap-3 hidden text-left w-full cursor-pointer hover:bg-surface-hover active:scale-[0.96] transition-[scale,background-color,box-shadow] duration-150 ease-out">
-
-            <div>
-                <p class="text-sm font-medium text-foreground">
-                    <span id="expiring-certs-count" class="tabular-nums">0</span> certificati in scadenza
-                </p>
-                <p class="text-xs text-foreground-muted">Entro 30 giorni</p>
+             class="card p-4 min-h-20 flex items-center gap-3.5 hidden text-left w-full cursor-pointer hover:border-danger/30 hover:bg-danger/[0.03] active:scale-[0.98] transition-all duration-150">
+            <div class="size-10 rounded-xl bg-danger/10 border border-danger/25 flex items-center justify-center text-danger shrink-0">
+                <i data-lucide="file-badge-2" class="w-5 h-5"></i>
             </div>
-
+            <div>
+                <p class="text-sm font-semibold text-foreground">
+                    <span id="expiring-certs-count" class="tabular-nums font-bold text-danger">0</span> certificati in scadenza
+                </p>
+                <p class="text-xs text-foreground-muted mt-0.5">Entro 30 giorni &bull; Clicca per inviare sollecito</p>
+            </div>
         </button>
 
     </div>
@@ -100,47 +135,62 @@
     <section class="space-y-4 stagger-item">
         <div class="flex items-center justify-between gap-3">
             <div>
-                <h2 class="text-base font-semibold text-foreground">Business intelligence</h2>
-                <p class="text-xs text-foreground-muted">Indicatori strategici e previsioni</p>
+                <h2 class="text-base font-bold text-foreground tracking-tight">Business Intelligence</h2>
+                <p class="text-xs text-foreground-muted">Indicatori strategici e andamento mensile</p>
             </div>
-            <span class="text-xs text-foreground-subtle">Mese corrente</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-surface border border-surface-border text-foreground-subtle">
+                <i data-lucide="calendar" class="w-3 h-3"></i>
+                Mese corrente
+            </span>
         </div>
 
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div class="card p-4">
-                <p class="text-xs text-foreground-muted">Entrate</p>
-                <p id="analytics-revenue" class="mt-1 text-xl font-semibold text-foreground tabular-nums">-</p>
-                <p id="analytics-growth" class="mt-1 text-xs text-foreground-subtle tabular-nums">-</p>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="card p-4 sm:p-5 hover:border-white/[0.12] transition-colors duration-150">
+                <div class="flex items-center justify-between">
+                    <span class="stat-label">Entrate lorde</span>
+                    <i data-lucide="trending-up" class="w-4 h-4 text-emerald-400"></i>
+                </div>
+                <p id="analytics-revenue" class="mt-2 text-xl sm:text-2xl font-bold text-foreground tabular-nums tracking-tight">-</p>
+                <p id="analytics-growth" class="mt-1 text-xs text-foreground-subtle tabular-nums font-medium">-</p>
             </div>
-            <div class="card p-4">
-                <p class="text-xs text-foreground-muted">Profitto</p>
-                <p id="analytics-profit" class="mt-1 text-xl font-semibold text-accent tabular-nums">-</p>
-                <p id="analytics-expenses" class="mt-1 text-xs text-foreground-subtle tabular-nums">-</p>
+            <div class="card p-4 sm:p-5 hover:border-white/[0.12] transition-colors duration-150">
+                <div class="flex items-center justify-between">
+                    <span class="stat-label">Profitto netto</span>
+                    <i data-lucide="wallet" class="w-4 h-4 text-accent"></i>
+                </div>
+                <p id="analytics-profit" class="mt-2 text-xl sm:text-2xl font-bold text-accent tabular-nums tracking-tight">-</p>
+                <p id="analytics-expenses" class="mt-1 text-xs text-foreground-subtle tabular-nums font-medium">-</p>
             </div>
-            <div class="card p-4">
-                <p class="text-xs text-foreground-muted">Clienti attivi</p>
-                <p id="analytics-active" class="mt-1 text-xl font-semibold text-foreground tabular-nums">-</p>
-                <p id="analytics-members-flow" class="mt-1 text-xs text-foreground-subtle tabular-nums">-</p>
+            <div class="card p-4 sm:p-5 hover:border-white/[0.12] transition-colors duration-150">
+                <div class="flex items-center justify-between">
+                    <span class="stat-label">Clienti attivi</span>
+                    <i data-lucide="user-check" class="w-4 h-4 text-sky-400"></i>
+                </div>
+                <p id="analytics-active" class="mt-2 text-xl sm:text-2xl font-bold text-foreground tabular-nums tracking-tight">-</p>
+                <p id="analytics-members-flow" class="mt-1 text-xs text-foreground-subtle tabular-nums font-medium">-</p>
             </div>
-            <div class="card p-4">
-                <p class="text-xs text-foreground-muted">Rinnovi entro 7 giorni</p>
-                <p id="analytics-renewals" class="mt-1 text-xl font-semibold text-warning tabular-nums">-</p>
-                <p id="analytics-renewal-value" class="mt-1 text-xs text-foreground-subtle tabular-nums">-</p>
+            <div class="card p-4 sm:p-5 hover:border-white/[0.12] transition-colors duration-150">
+                <div class="flex items-center justify-between">
+                    <span class="stat-label">Rinnovi (7 gg)</span>
+                    <i data-lucide="refresh-cw" class="w-4 h-4 text-warning"></i>
+                </div>
+                <p id="analytics-renewals" class="mt-2 text-xl sm:text-2xl font-bold text-warning tabular-nums tracking-tight">-</p>
+                <p id="analytics-renewal-value" class="mt-1 text-xs text-foreground-subtle tabular-nums font-medium">-</p>
             </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div class="card overflow-hidden lg:col-span-2">
-                <div class="px-5 py-3 border-b border-surface-border flex items-center justify-between">
-                    <h3 class="text-sm font-medium text-foreground">Andamento economico</h3>
-                    <span id="analytics-forecast" class="text-xs text-foreground-muted tabular-nums"></span>
+                <div class="card-header">
+                    <h3 class="text-sm font-semibold text-foreground tracking-tight">Andamento economico</h3>
+                    <span id="analytics-forecast" class="text-xs text-foreground-muted tabular-nums font-medium"></span>
                 </div>
                 <div id="analytics-trend" class="p-5 h-56 flex items-end gap-3"></div>
             </div>
 
             <div class="card overflow-hidden">
-                <div class="px-5 py-3 border-b border-surface-border">
-                    <h3 class="text-sm font-medium text-foreground">Insight automatici</h3>
+                <div class="card-header">
+                    <h3 class="text-sm font-semibold text-foreground tracking-tight">Insight automatici</h3>
                 </div>
                 <div id="analytics-insights" class="divide-y divide-surface-border">
                     <p class="px-5 py-8 text-sm text-foreground-subtle text-center">Analisi in corso...</p>
@@ -179,12 +229,12 @@
         $(document).ready(function() {
             const expirationTemplates = {
                 sub: {
-                    subject: 'Avviso abbonamento in scadenza - LegionAsd',
-                    body: 'Ciao {name},<br><br>ti ricordiamo che il tuo abbonamento scadrà il <strong>{expiryDate}</strong>.<br><br>Passa in reception per il rinnovo.<br><br>Lo staff di LegionAsd'
+                    subject: 'Avviso abbonamento in scadenza - GymFlow',
+                    body: 'Ciao {name},<br><br>ti ricordiamo che il tuo abbonamento scadrà il <strong>{expiryDate}</strong>.<br><br>Passa in reception per il rinnovo.<br><br>Lo staff di GymFlow'
                 },
                 cert: {
-                    subject: 'Scadenza certificato medico - LegionAsd',
-                    body: 'Ciao {name},<br><br>ti ricordiamo che il tuo certificato medico scadrà il <strong>{expiryDate}</strong>.<br><br>Consegna il certificato aggiornato in reception prima della scadenza.<br><br>Lo staff di LegionAsd'
+                    subject: 'Scadenza certificato medico - GymFlow',
+                    body: 'Ciao {name},<br><br>ti ricordiamo che il tuo certificato medico scadrà il <strong>{expiryDate}</strong>.<br><br>Consegna il certificato aggiornato in reception prima della scadenza.<br><br>Lo staff di GymFlow'
                 }
             };
 
@@ -503,11 +553,11 @@
                 });
             });
 
-            window.LegionAsdRefreshDashboard = function() {
+            window.GymFlowRefreshDashboard = function() {
                 loadDashboardSummary();
                 loadAnalytics();
             };
-            window.LegionAsdRefreshExpirationTemplates = loadExpirationTemplates;
+            window.GymFlowRefreshExpirationTemplates = loadExpirationTemplates;
 
             loadExpirationTemplates();
             loadDashboardSummary();

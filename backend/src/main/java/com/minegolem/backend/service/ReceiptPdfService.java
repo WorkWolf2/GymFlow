@@ -47,15 +47,26 @@ public class ReceiptPdfService {
         Map<String, Object> settings = gym.getSettings() != null ? gym.getSettings() : Map.of();
 
         // Font definitions
-        Font brandFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14, PRIMARY_COLOR);
-        Font titleFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 15, ACCENT_COLOR);
-        Font subTitleFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10, TEXT_DARK);
+        Font brandFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 13, PRIMARY_COLOR);
+        Font titleFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 13, ACCENT_COLOR);
+        Font subTitleFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9.5f, PRIMARY_COLOR);
         Font boldFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9, TEXT_DARK);
         Font boldAccentFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9, ACCENT_COLOR);
-        Font normalFont = FontFactory.getFont(FontFactory.HELVETICA, 9, TEXT_DARK);
+        Font normalFont = FontFactory.getFont(FontFactory.HELVETICA, 8.5f, TEXT_DARK);
         Font smallFont = FontFactory.getFont(FontFactory.HELVETICA, 8, TEXT_MUTED);
         Font smallItalicFont = FontFactory.getFont(FontFactory.HELVETICA_OBLIQUE, 7.5f, TEXT_MUTED);
-        Font amountFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16, SUCCESS_COLOR);
+        Font amountFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 17, ACCENT_COLOR);
+
+        // Top Accent Line
+        PdfPTable topBar = new PdfPTable(1);
+        topBar.setWidthPercentage(100);
+        topBar.setSpacingAfter(10f);
+        PdfPCell topCell = new PdfPCell();
+        topCell.setBorder(Rectangle.NO_BORDER);
+        topCell.setBackgroundColor(ACCENT_COLOR);
+        topCell.setFixedHeight(3f);
+        topBar.addCell(topCell);
+        document.add(topBar);
 
         // ==========================================
         // 1. INTESTAZIONE: DATI ASD & TITOLO RICEVUTA
@@ -63,7 +74,7 @@ public class ReceiptPdfService {
         PdfPTable headerTable = new PdfPTable(2);
         headerTable.setWidthPercentage(100);
         headerTable.setWidths(new float[]{1.3f, 0.9f});
-        headerTable.setSpacingAfter(15f);
+        headerTable.setSpacingAfter(12f);
 
         // Dati ASD a sinistra
         PdfPCell asdCell = new PdfPCell();
@@ -78,7 +89,7 @@ public class ReceiptPdfService {
         String asdAffiliation = getSettingString(settings, "asdAffiliation", "");
 
         Paragraph pAsdName = new Paragraph(asdName.toUpperCase(), brandFont);
-        pAsdName.setSpacingAfter(3f);
+        pAsdName.setSpacingAfter(2f);
         asdCell.addElement(pAsdName);
 
         StringBuilder asdDetails = new StringBuilder();
@@ -114,34 +125,34 @@ public class ReceiptPdfService {
         asdCell.addElement(pAsdDetails);
         headerTable.addCell(asdCell);
 
-        // Box Ricevuta a destra
+        // Box Ricevuta a destra (Sleek Indigo Card)
         PdfPCell receiptCell = new PdfPCell();
-        receiptCell.setBackgroundColor(BG_LIGHT);
-        receiptCell.setBorderColor(BORDER_COLOR);
+        receiptCell.setBackgroundColor(new Color(238, 242, 255)); // Light indigo
+        receiptCell.setBorderColor(new Color(199, 210, 254));
         receiptCell.setBorderWidth(1f);
-        receiptCell.setPadding(10f);
+        receiptCell.setPadding(9f);
 
         Paragraph pDocType = new Paragraph("RICEVUTA DI PAGAMENTO", titleFont);
         pDocType.setAlignment(Element.ALIGN_CENTER);
         receiptCell.addElement(pDocType);
 
-        Paragraph pRecNumber = new Paragraph("N. " + receipt.getReceiptFormattedNumber(), FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12, TEXT_DARK));
+        Paragraph pRecNumber = new Paragraph("N. " + receipt.getReceiptFormattedNumber(), FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12, PRIMARY_COLOR));
         pRecNumber.setAlignment(Element.ALIGN_CENTER);
         pRecNumber.setSpacingBefore(3f);
         receiptCell.addElement(pRecNumber);
 
-        Paragraph pRecDate = new Paragraph("Data: " + receipt.getIssueDate().format(DATE_FMT), FontFactory.getFont(FontFactory.HELVETICA, 10, TEXT_DARK));
+        Paragraph pRecDate = new Paragraph("Data: " + receipt.getIssueDate().format(DATE_FMT), FontFactory.getFont(FontFactory.HELVETICA, 9.5f, TEXT_DARK));
         pRecDate.setAlignment(Element.ALIGN_CENTER);
-        pRecDate.setSpacingBefore(3f);
+        pRecDate.setSpacingBefore(2f);
         receiptCell.addElement(pRecDate);
 
         headerTable.addCell(receiptCell);
         document.add(headerTable);
 
-        // Linea divisoria
-        LineSeparator sep = new LineSeparator(1f, 100f, BORDER_COLOR, Element.ALIGN_CENTER, -2);
+        // Linea divisoria sottile
+        LineSeparator sep = new LineSeparator(0.5f, 100f, BORDER_COLOR, Element.ALIGN_CENTER, -2);
         document.add(sep);
-        document.add(new Paragraph(" ", FontFactory.getFont(FontFactory.HELVETICA, 4)));
+        document.add(new Paragraph(" ", FontFactory.getFont(FontFactory.HELVETICA, 3)));
 
         // ==========================================
         // 2. DATI DELL'ASSOCIATO / TESSERATO
@@ -263,10 +274,10 @@ public class ReceiptPdfService {
 
         // Box Totale Versato
         PdfPCell totCell = new PdfPCell();
-        totCell.setBorderColor(BORDER_COLOR);
-        totCell.setBackgroundColor(BG_LIGHT);
+        totCell.setBorderColor(new Color(199, 210, 254));
+        totCell.setBackgroundColor(new Color(238, 242, 255));
         totCell.setPadding(10f);
-        totCell.addElement(new Paragraph("IMPORTO VERSATO", smallFont));
+        totCell.addElement(new Paragraph("IMPORTO VERSATO", FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8, ACCENT_COLOR)));
         NumberFormat currencyFmt = NumberFormat.getCurrencyInstance(IT_LOCALE);
         Paragraph pAmount = new Paragraph(currencyFmt.format(receipt.getAmount()), amountFont);
         pAmount.setSpacingBefore(2f);

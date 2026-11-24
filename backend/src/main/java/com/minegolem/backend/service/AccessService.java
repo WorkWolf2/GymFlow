@@ -245,4 +245,31 @@ public class AccessService {
             case PACKAGE_ENTRIES_EXHAUSTED -> "Ingressi pacchetto esauriti";
         };
     }
+
+    @Transactional(readOnly = true)
+    public List<java.util.Map<String, Object>> getCardsForBridgeSync(UUID gymId) {
+        List<NfcTag> tags = nfcTagRepository.findByGymIdAndActiveTrue(gymId);
+        List<java.util.Map<String, Object>> list = new java.util.ArrayList<>();
+
+        for (NfcTag tag : tags) {
+            if (tag.getUser() == null || tag.getTagUid() == null) continue;
+            var user = tag.getUser();
+            if (!user.isActive() || user.isDeleted()) continue;
+
+            NfcAccessValidator.ValidationResult result = accessValidator.validate(tag.getTagUid());
+
+            java.util.Map<String, Object> card = new java.util.HashMap<>();
+            card.put("tagUid", tag.getTagUid());
+            card.put("memberId", user.getId().toString());
+            card.put("memberName", user.getFullName());
+            card.put("accessAllowed", result.granted());
+            card.put("subscriptionExpires", null);
+            list.add(card);
+        }
+        return list;
+    }
+
+    public String getDefaultGymId() {
+        return defaultGymId;
+    }
 }

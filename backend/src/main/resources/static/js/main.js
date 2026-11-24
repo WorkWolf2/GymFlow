@@ -12,8 +12,8 @@
             showConfirmButton: false,
             timer: 3500,
             timerProgressBar: true,
-            background: '#1b1b1d',
-            color: '#eeeeef',
+            background: '#18181b',
+            color: '#fafafa',
             customClass: {
                 popup: 'gymflow-toast'
             },
@@ -60,13 +60,13 @@
                 text: options.text || '',
                 icon: options.icon || (isDanger ? 'warning' : 'question'),
                 showCancelButton: true,
-                confirmButtonColor: options.confirmButtonColor || (isDanger ? '#ef4444' : '#e8c84a'),
-                cancelButtonColor: options.cancelButtonColor || '#2a2a35',
+                confirmButtonColor: options.confirmButtonColor || (isDanger ? '#ef4444' : '#6366f1'),
+                cancelButtonColor: options.cancelButtonColor || '#3f3f46',
                 confirmButtonText: options.confirmButtonText || (isDanger ? 'Sì, elimina' : 'Sì, procedi'),
                 cancelButtonText: options.cancelButtonText || 'Annulla',
                 reverseButtons: true,
-                background: '#1b1b1d',
-                color: '#eeeeef',
+                background: '#18181b',
+                color: '#fafafa',
                 customClass: {
                     popup: 'gymflow-modal'
                 }
@@ -166,7 +166,7 @@ function setupPinProtection() {
     const token = localStorage.getItem('jwt_token');
     if (!token) return;
 
-    const sessionKey = isDashboard ? 'legion_pin_unlocked_dashboard' : 'legion_pin_unlocked_payments';
+    const sessionKey = isDashboard ? 'gymflow_pin_unlocked_dashboard' : 'gymflow_pin_unlocked_payments';
     if (sessionStorage.getItem(sessionKey) === 'true') {
         return;
     }
@@ -311,7 +311,7 @@ function setupNfcRealtime() {
     };
 
     client.activate();
-    window.LegionAsdRealtimeClient = client;
+    window.GymFlowRealtimeClient = client;
 }
 
 function handleRealtimeEvent(event) {
@@ -319,7 +319,7 @@ function handleRealtimeEvent(event) {
         return;
     }
 
-    window.dispatchEvent(new CustomEvent('legionasd:realtime', { detail: event }));
+    window.dispatchEvent(new CustomEvent('gymflow:realtime', { detail: event }));
 
     const refreshers = realtimeRefreshersFor(event);
     refreshers.forEach(fn => {
@@ -335,37 +335,41 @@ function realtimeRefreshersFor(event) {
     const type = event.type;
     const refreshers = new Set();
 
+    const addRefresher = (name) => {
+        if (window['GymFlow' + name]) refreshers.add(window['GymFlow' + name]);
+    };
+
     if (type === 'ACCESS' || type === 'DASHBOARD') {
-        refreshers.add(window.LegionAsdRefreshDashboard);
-        refreshers.add(window.LegionAsdRefreshAccesses);
+        addRefresher('RefreshDashboard');
+        addRefresher('RefreshAccesses');
     }
 
     if (type === 'USER' || type === 'NFC' || type === 'SUBSCRIPTION') {
-        refreshers.add(window.LegionAsdRefreshClients);
-        refreshers.add(window.LegionAsdRefreshClientDetail);
-        refreshers.add(window.LegionAsdRefreshDashboard);
-        refreshers.add(window.LegionAsdRefreshPaymentClients);
+        addRefresher('RefreshClients');
+        addRefresher('RefreshClientDetail');
+        addRefresher('RefreshDashboard');
+        addRefresher('RefreshPaymentClients');
     }
 
     if (type === 'PAYMENT') {
-        refreshers.add(window.LegionAsdRefreshPayments);
-        refreshers.add(window.LegionAsdRefreshClientDetail);
-        refreshers.add(window.LegionAsdRefreshDashboard);
+        addRefresher('RefreshPayments');
+        addRefresher('RefreshClientDetail');
+        addRefresher('RefreshDashboard');
     }
 
     if (type === 'SUBSCRIPTION_TYPE') {
-        refreshers.add(window.LegionAsdRefreshSubscriptionTypes);
-        refreshers.add(window.LegionAsdRefreshClientDetail);
+        addRefresher('RefreshSubscriptionTypes');
+        addRefresher('RefreshClientDetail');
     }
 
     if (type === 'SETTINGS' || type === 'EMAIL_TEMPLATE' || type === 'EXPIRATION_TEMPLATE') {
-        refreshers.add(window.LegionAsdRefreshSettings);
-        refreshers.add(window.LegionAsdRefreshEmailTemplates);
-        refreshers.add(window.LegionAsdRefreshExpirationTemplates);
+        addRefresher('RefreshSettings');
+        addRefresher('RefreshEmailTemplates');
+        addRefresher('RefreshExpirationTemplates');
     }
 
     if (type === 'RESERVATION') {
-        refreshers.add(window.LegionAsdRefreshReservations);
+        addRefresher('RefreshReservations');
     }
 
     return refreshers;
@@ -603,10 +607,10 @@ function prepareNfcAudio() {
 function getNfcAudioContext() {
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     if (!AudioContext) return null;
-    if (!window.LegionAsdNfcAudioContext || window.LegionAsdNfcAudioContext.state === 'closed') {
-        window.LegionAsdNfcAudioContext = new AudioContext();
+    if (!window.GymFlowNfcAudioContext || window.GymFlowNfcAudioContext.state === 'closed') {
+        window.GymFlowNfcAudioContext = new AudioContext();
     }
-    return window.LegionAsdNfcAudioContext;
+    return window.GymFlowNfcAudioContext;
 }
 
 function playNfcSound(granted) {

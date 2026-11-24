@@ -1,107 +1,176 @@
-<div th:fragment="sidebar" id="sidebar" class="flex flex-col bg-background-secondary border-r border-surface-border transition-[width,background-color] duration-150 ease-in-out w-60">
-    <!-- Logo -->
-    <div class="flex items-center gap-2.5 px-4 h-14 border-b border-surface-border shrink-0">
-        <div class="w-7 h-7 bg-transparent flex items-center justify-center shrink-0">
-            <img th:src="@{/images/logo.png}" alt="Logo" class="w-full h-full object-contain rounded-sm">
+<div th:fragment="sidebar" id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col border-r border-surface-border bg-background-secondary shadow-card transition-all duration-200 ease-out lg:static lg:z-auto lg:w-64 lg:translate-x-0 lg:shadow-subtle select-none">
+    <!-- Brand Header -->
+    <div class="flex h-16 items-center justify-between border-b border-surface-border px-4 shrink-0">
+        <div class="flex items-center gap-3">
+            <div class="size-9 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center shrink-0 shadow-inner">
+                <img th:src="@{/images/logo.png}" alt="Logo" class="w-5 h-5 object-contain">
+            </div>
+            <div class="sidebar-text flex flex-col">
+                <div class="flex items-center gap-1.5">
+                    <span class="font-bold tracking-tight text-foreground text-sm">GymFlow</span>
+                    <span class="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-accent/15 text-accent border border-accent/25">LEGION</span>
+                </div>
+                <span class="text-[11px] text-foreground-subtle leading-tight">Fitness Manager</span>
+            </div>
         </div>
-        <span class="font-semibold text-foreground text-sm sidebar-text">LegionAsd</span>
     </div>
 
-    <!-- Nav -->
-    <nav class="flex-1 py-3 px-2 space-y-0.5 overflow-y-auto" id="sidebar-nav">
-        <!-- Dashboard -->
-        <a th:href="@{/}" data-nav="dashboard" data-exclude-role="TRAINER" class="flex min-h-10 items-center gap-3 px-2.5 py-2 rounded text-sm transition-[color,background-color] duration-100"
-           th:classappend="${currentPath == '/' or currentPath == '/dashboard'} ? 'bg-accent-muted text-accent font-medium' : 'text-foreground-muted hover:text-foreground hover:bg-surface-hover'">
-            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
-            <span class="sidebar-text">Dashboard</span>
-        </a>
+    <!-- Navigation List -->
+    <nav class="min-h-0 flex-1 space-y-4 overflow-y-auto px-3 py-3" id="sidebar-nav" aria-label="Navigazione principale">
         
-        <!-- Clienti -->
-        <a th:href="@{/clients}" data-nav="clients" data-perm="USER_READ" class="flex min-h-10 items-center gap-3 px-2.5 py-2 rounded text-sm transition-[color,background-color] duration-100"
-           th:classappend="${#strings.startsWith(currentPath, '/clients')} ? 'bg-accent-muted text-accent font-medium' : 'text-foreground-muted hover:text-foreground hover:bg-surface-hover'">
-            <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
-            <span class="sidebar-text">Clienti</span>
-        </a>
+        <!-- Gruppo: Panoramica -->
+        <div class="space-y-1">
+            <p class="sidebar-section-title sidebar-text">Panoramica</p>
+            <!-- Dashboard -->
+            <a th:href="@{/}" data-nav="dashboard" data-exclude-role="TRAINER" 
+               class="sidebar-nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150"
+               th:classappend="${currentPath == '/' or currentPath == '/dashboard'} ? 'bg-accent/15 text-white font-semibold border border-accent/30 shadow-sm' : 'text-foreground-muted hover:text-foreground hover:bg-surface-hover/80'">
+                <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0 transition-transform duration-150 group-hover:scale-110"></i>
+                <span class="sidebar-text">Dashboard</span>
+            </a>
+        </div>
 
-        <!-- Accessi -->
-        <a th:href="@{/accesses}" data-nav="accesses" data-perm="ACCESS_READ" class="flex min-h-10 items-center gap-3 px-2.5 py-2 rounded text-sm transition-[color,background-color] duration-100"
-           th:classappend="${#strings.startsWith(currentPath, '/accesses')} ? 'bg-accent-muted text-accent font-medium' : 'text-foreground-muted hover:text-foreground hover:bg-surface-hover'">
-            <i data-lucide="door-open" class="w-4 h-4 shrink-0"></i>
-            <span class="sidebar-text">Accessi</span>
-        </a>
+        <!-- Gruppo: Gestione Operativa -->
+        <div class="space-y-1">
+            <p class="sidebar-section-title sidebar-text">Operatività</p>
+            <!-- Clienti -->
+            <a th:href="@{/clients}" data-nav="clients" data-perm="USER_READ" 
+               class="sidebar-nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150"
+               th:classappend="${#strings.startsWith(currentPath, '/clients')} ? 'bg-accent/15 text-white font-semibold border border-accent/30 shadow-sm' : 'text-foreground-muted hover:text-foreground hover:bg-surface-hover/80'">
+                <i data-lucide="users" class="w-4 h-4 shrink-0 transition-transform duration-150 group-hover:scale-110"></i>
+                <span class="sidebar-text">Clienti</span>
+            </a>
 
-        <!-- Prenotazioni -->
-        <a th:href="@{/reservations}" data-nav="reservations" data-perm="USER_READ" class="flex min-h-10 items-center gap-3 px-2.5 py-2 rounded text-sm transition-[color,background-color] duration-100"
-           th:classappend="${#strings.startsWith(currentPath, '/reservations')} ? 'bg-accent-muted text-accent font-medium' : 'text-foreground-muted hover:text-foreground hover:bg-surface-hover'">
-            <i data-lucide="calendar" class="w-4 h-4 shrink-0"></i>
-            <span class="sidebar-text">Prenotazioni</span>
-        </a>
+            <!-- Accessi -->
+            <a th:href="@{/accesses}" data-nav="accesses" data-perm="ACCESS_READ" 
+               class="sidebar-nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150"
+               th:classappend="${#strings.startsWith(currentPath, '/accesses')} ? 'bg-accent/15 text-white font-semibold border border-accent/30 shadow-sm' : 'text-foreground-muted hover:text-foreground hover:bg-surface-hover/80'">
+                <i data-lucide="door-open" class="w-4 h-4 shrink-0 transition-transform duration-150 group-hover:scale-110"></i>
+                <span class="sidebar-text">Accessi & Tornelli</span>
+            </a>
 
-        <!-- Incassi -->
-        <a th:href="@{/payments}" data-nav="payments" data-perm="PAYMENT_READ" class="flex min-h-10 items-center gap-3 px-2.5 py-2 rounded text-sm transition-[color,background-color] duration-100"
-           th:classappend="${#strings.startsWith(currentPath, '/payments')} ? 'bg-accent-muted text-accent font-medium' : 'text-foreground-muted hover:text-foreground hover:bg-surface-hover'">
-            <i data-lucide="credit-card" class="w-4 h-4 shrink-0"></i>
-            <span class="sidebar-text">Incassi</span>
-        </a>
+            <!-- Prenotazioni -->
+            <a th:href="@{/reservations}" data-nav="reservations" data-perm="USER_READ" 
+               class="sidebar-nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150"
+               th:classappend="${#strings.startsWith(currentPath, '/reservations')} ? 'bg-accent/15 text-white font-semibold border border-accent/30 shadow-sm' : 'text-foreground-muted hover:text-foreground hover:bg-surface-hover/80'">
+                <i data-lucide="calendar" class="w-4 h-4 shrink-0 transition-transform duration-150 group-hover:scale-110"></i>
+                <span class="sidebar-text">Prenotazioni Corsi</span>
+            </a>
+        </div>
 
-        <!-- Abbonamenti -->
-        <a th:href="@{/subscriptions}" data-nav="subscriptions" data-perm="SUBSCRIPTION_READ" data-exclude-role="TRAINER" class="flex min-h-10 items-center gap-3 px-2.5 py-2 rounded text-sm transition-[color,background-color] duration-100"
-           th:classappend="${#strings.startsWith(currentPath, '/subscriptions')} ? 'bg-accent-muted text-accent font-medium' : 'text-foreground-muted hover:text-foreground hover:bg-surface-hover'">
-            <i data-lucide="dumbbell" class="w-4 h-4 shrink-0"></i>
-            <span class="sidebar-text">Abbonamenti</span>
-        </a>
+        <!-- Gruppo: Finanza -->
+        <div class="space-y-1">
+            <p class="sidebar-section-title sidebar-text">Finanza & Report</p>
+            <!-- Incassi -->
+            <a th:href="@{/payments}" data-nav="payments" data-perm="PAYMENT_READ" 
+               class="sidebar-nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150"
+               th:classappend="${#strings.startsWith(currentPath, '/payments')} ? 'bg-accent/15 text-white font-semibold border border-accent/30 shadow-sm' : 'text-foreground-muted hover:text-foreground hover:bg-surface-hover/80'">
+                <i data-lucide="credit-card" class="w-4 h-4 shrink-0 transition-transform duration-150 group-hover:scale-110"></i>
+                <span class="sidebar-text">Cassa & Incassi</span>
+            </a>
 
-        <!-- Report -->
-        <a th:href="@{/reports}" data-nav="reports" data-perm="REPORT_EXPORT" class="flex min-h-10 items-center gap-3 px-2.5 py-2 rounded text-sm transition-[color,background-color] duration-100"
-           th:classappend="${#strings.startsWith(currentPath, '/reports')} ? 'bg-accent-muted text-accent font-medium' : 'text-foreground-muted hover:text-foreground hover:bg-surface-hover'">
-            <i data-lucide="file-chart-column" class="w-4 h-4 shrink-0"></i>
-            <span class="sidebar-text">Report</span>
-        </a>
+            <!-- Abbonamenti -->
+            <a th:href="@{/subscriptions}" data-nav="subscriptions" data-perm="SUBSCRIPTION_READ" data-exclude-role="TRAINER" 
+               class="sidebar-nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150"
+               th:classappend="${#strings.startsWith(currentPath, '/subscriptions')} ? 'bg-accent/15 text-white font-semibold border border-accent/30 shadow-sm' : 'text-foreground-muted hover:text-foreground hover:bg-surface-hover/80'">
+                <i data-lucide="dumbbell" class="w-4 h-4 shrink-0 transition-transform duration-150 group-hover:scale-110"></i>
+                <span class="sidebar-text">Listino Abbonamenti</span>
+            </a>
 
-        <!-- Attività -->
-        <a th:href="@{/activity}" data-nav="activity" data-role="ADMIN" class="flex min-h-10 items-center gap-3 px-2.5 py-2 rounded text-sm transition-[color,background-color] duration-100"
-           th:classappend="${#strings.startsWith(currentPath, '/activity')} ? 'bg-accent-muted text-accent font-medium' : 'text-foreground-muted hover:text-foreground hover:bg-surface-hover'">
-            <i data-lucide="history" class="w-4 h-4 shrink-0"></i>
-            <span class="sidebar-text">Attività</span>
-        </a>
+            <!-- Report -->
+            <a th:href="@{/reports}" data-nav="reports" data-perm="REPORT_EXPORT" 
+               class="sidebar-nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150"
+               th:classappend="${#strings.startsWith(currentPath, '/reports')} ? 'bg-accent/15 text-white font-semibold border border-accent/30 shadow-sm' : 'text-foreground-muted hover:text-foreground hover:bg-surface-hover/80'">
+                <i data-lucide="file-chart-column" class="w-4 h-4 shrink-0 transition-transform duration-150 group-hover:scale-110"></i>
+                <span class="sidebar-text">Report & Statistiche</span>
+            </a>
+        </div>
 
-        <!-- Email -->
-        <a th:href="@{/emails}" data-nav="emails" data-perm="USER_WRITE" class="flex min-h-10 items-center gap-3 px-2.5 py-2 rounded text-sm transition-[color,background-color] duration-100"
-           th:classappend="${#strings.startsWith(currentPath, '/emails')} ? 'bg-accent-muted text-accent font-medium' : 'text-foreground-muted hover:text-foreground hover:bg-surface-hover'">
-            <i data-lucide="mail" class="w-4 h-4 shrink-0"></i>
-            <span class="sidebar-text">Email</span>
-        </a>
+        <!-- Gruppo: Sistema -->
+        <div class="space-y-1">
+            <p class="sidebar-section-title sidebar-text">Sistema</p>
+            <!-- Attività -->
+            <a th:href="@{/activity}" data-nav="activity" data-role="ADMIN" 
+               class="sidebar-nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150"
+               th:classappend="${#strings.startsWith(currentPath, '/activity')} ? 'bg-accent/15 text-white font-semibold border border-accent/30 shadow-sm' : 'text-foreground-muted hover:text-foreground hover:bg-surface-hover/80'">
+                <i data-lucide="history" class="w-4 h-4 shrink-0 transition-transform duration-150 group-hover:scale-110"></i>
+                <span class="sidebar-text">Audit Log Attività</span>
+            </a>
 
-        <!-- Impostazioni -->
-        <a th:href="@{/settings}" data-nav="settings" data-role="ADMIN" class="flex min-h-10 items-center gap-3 px-2.5 py-2 rounded text-sm transition-[color,background-color] duration-100"
-           th:classappend="${#strings.startsWith(currentPath, '/settings')} ? 'bg-accent-muted text-accent font-medium' : 'text-foreground-muted hover:text-foreground hover:bg-surface-hover'">
-            <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
-            <span class="sidebar-text">Impostazioni</span>
-        </a>
+            <!-- Email -->
+            <a th:href="@{/emails}" data-nav="emails" data-perm="USER_WRITE" 
+               class="sidebar-nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150"
+               th:classappend="${#strings.startsWith(currentPath, '/emails')} ? 'bg-accent/15 text-white font-semibold border border-accent/30 shadow-sm' : 'text-foreground-muted hover:text-foreground hover:bg-surface-hover/80'">
+                <i data-lucide="mail" class="w-4 h-4 shrink-0 transition-transform duration-150 group-hover:scale-110"></i>
+                <span class="sidebar-text">Comunicazioni Email</span>
+            </a>
+
+            <!-- Impostazioni -->
+            <a th:href="@{/settings}" data-nav="settings" data-role="ADMIN" 
+               class="sidebar-nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150"
+               th:classappend="${#strings.startsWith(currentPath, '/settings')} ? 'bg-accent/15 text-white font-semibold border border-accent/30 shadow-sm' : 'text-foreground-muted hover:text-foreground hover:bg-surface-hover/80'">
+                <i data-lucide="settings" class="w-4 h-4 shrink-0 transition-transform duration-150 group-hover:scale-110"></i>
+                <span class="sidebar-text">Impostazioni & Badge</span>
+            </a>
+        </div>
     </nav>
 
-    <!-- Bottom -->
-    <div class="border-t border-surface-border px-2 py-2 space-y-1">
-        <div class="px-2.5 py-1.5 mb-1 sidebar-text user-info-container">
-            <p class="text-xs text-foreground font-medium truncate" id="current-user-name">Caricamento...</p>
-            <p class="text-xs text-foreground-subtle truncate" id="current-user-role">Ruolo</p>
+    <!-- Bottom User Bar -->
+    <div class="border-t border-surface-border p-3 space-y-2">
+        <div class="flex items-center gap-3 p-2 rounded-xl bg-surface/70 border border-white/[0.04] user-info-container">
+            <div class="relative size-8 rounded-lg bg-surface-active flex items-center justify-center shrink-0 border border-surface-border">
+                <i data-lucide="user" class="w-4 h-4 text-foreground-muted"></i>
+                <span class="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-emerald-500 ring-2 ring-background"></span>
+            </div>
+            <div class="sidebar-text min-w-0 flex-1">
+                <p class="text-xs font-semibold text-foreground truncate" id="current-user-name">Caricamento...</p>
+                <div class="flex items-center gap-1.5 mt-0.5">
+                    <span class="inline-block size-1.5 rounded-full bg-accent"></span>
+                    <p class="text-[11px] text-foreground-subtle uppercase tracking-wider font-medium truncate" id="current-user-role">Ruolo</p>
+                </div>
+            </div>
         </div>
         
-        <button id="logout-btn" class="flex min-h-10 items-center gap-3 w-full px-2.5 py-2 rounded text-sm text-foreground-muted hover:text-danger hover:bg-danger-bg active:scale-[0.96] transition-[scale,color,background-color] duration-150 ease-out">
-            <i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
-            <span class="sidebar-text">Logout</span>
-        </button>
-        
-        <button id="toggle-sidebar" class="flex min-h-10 items-center gap-3 w-full px-2.5 py-2 rounded text-sm text-foreground-subtle hover:text-foreground hover:bg-surface-hover active:scale-[0.96] transition-[scale,color,background-color] duration-150 ease-out">
-            <i data-lucide="chevron-left" class="w-4 h-4 shrink-0" id="toggle-sidebar-icon"></i>
-            <span class="sidebar-text">Comprimi</span>
-        </button>
+        <div class="flex items-center gap-1">
+            <button id="logout-btn" class="flex min-h-9 flex-1 items-center justify-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-foreground-muted hover:text-danger hover:bg-danger/10 border border-transparent hover:border-danger/20 transition-all duration-150" title="Disconnetti">
+                <i data-lucide="log-out" class="w-3.5 h-3.5 shrink-0"></i>
+                <span class="sidebar-text">Disconnetti</span>
+            </button>
+            
+            <button id="toggle-sidebar" class="hidden min-h-9 items-center justify-center rounded-lg px-2.5 py-1.5 text-xs text-foreground-subtle transition-all duration-150 hover:bg-surface-hover hover:text-foreground border border-transparent hover:border-surface-border lg:flex" aria-label="Comprimi barra laterale" aria-expanded="true" title="Comprimi barra">
+                <i data-lucide="chevron-left" class="w-3.5 h-3.5 shrink-0" id="toggle-sidebar-icon"></i>
+            </button>
+        </div>
     </div>
 
     <script>
         $(document).ready(function() {
             let collapsed = false;
             
+            function closeMobileSidebar() {
+                $('#sidebar').addClass('-translate-x-full');
+                $('#sidebar-backdrop').addClass('hidden');
+                $('#mobile-menu-toggle').attr('aria-expanded', 'false');
+            }
+
+            function openMobileSidebar() {
+                $('#sidebar').removeClass('-translate-x-full');
+                $('#sidebar-backdrop').removeClass('hidden');
+                $('#mobile-menu-toggle').attr('aria-expanded', 'true');
+            }
+
+            $('#mobile-menu-toggle').click(function() {
+                if ($('#sidebar').hasClass('-translate-x-full')) openMobileSidebar();
+                else closeMobileSidebar();
+            });
+            $('#sidebar-backdrop').click(closeMobileSidebar);
+            $(document).on('keydown', function(event) {
+                if (event.key === 'Escape') closeMobileSidebar();
+            });
+            $('#sidebar-nav a').click(function() {
+                if (window.innerWidth < 1024) closeMobileSidebar();
+            });
+
             $('#toggle-sidebar').click(function() {
                 collapsed = !collapsed;
                 const sidebar = $('#sidebar');
@@ -109,18 +178,21 @@
                 const icon = $('#toggle-sidebar-icon');
                 
                 if (collapsed) {
-                    sidebar.removeClass('w-60').addClass('w-14');
+                    sidebar.removeClass('lg:w-64').addClass('lg:w-16');
                     texts.hide();
-                    icon.replaceWith('<i data-lucide="chevron-right" class="w-4 h-4 shrink-0" id="toggle-sidebar-icon"></i>');
+                    $('#toggle-sidebar').attr({'aria-label': 'Espandi barra laterale', 'aria-expanded': 'false'});
+                    icon.replaceWith('<i data-lucide="chevron-right" class="w-3.5 h-3.5 shrink-0" id="toggle-sidebar-icon"></i>');
                     $('#sidebar-nav a').each(function() {
                         $(this).attr('title', $(this).find('span').text());
                     });
                 } else {
-                    sidebar.removeClass('w-14').addClass('w-60');
+                    sidebar.removeClass('lg:w-16').addClass('lg:w-64');
                     texts.show();
-                    icon.replaceWith('<i data-lucide="chevron-left" class="w-4 h-4 shrink-0" id="toggle-sidebar-icon"></i>');
+                    $('#toggle-sidebar').attr({'aria-label': 'Comprimi barra laterale', 'aria-expanded': 'true'});
+                    icon.replaceWith('<i data-lucide="chevron-left" class="w-3.5 h-3.5 shrink-0" id="toggle-sidebar-icon"></i>');
                     $('#sidebar-nav a').removeAttr('title');
                 }
+                if (window.lucide) lucide.createIcons();
                 if (window.lucide) lucide.createIcons();
             });
 
@@ -131,8 +203,8 @@
                 localStorage.removeItem('user_full_name');
                 localStorage.removeItem('user_role');
                 localStorage.removeItem('user_permissions');
-                sessionStorage.removeItem('legion_pin_unlocked_dashboard');
-                sessionStorage.removeItem('legion_pin_unlocked_payments');
+                sessionStorage.removeItem('gymflow_pin_unlocked_dashboard');
+                sessionStorage.removeItem('gymflow_pin_unlocked_payments');
                 window.location.href = '/login';
             });
             

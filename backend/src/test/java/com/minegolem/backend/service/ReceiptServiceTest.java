@@ -51,10 +51,10 @@ class ReceiptServiceTest {
     void setUp() {
         gym = Gym.builder()
             .id(UUID.randomUUID())
-            .name("ASD Fitness Legion")
+            .name("ASD Fitness GymFlow")
             .address("Via Garibaldi 10, 00100 Roma")
             .settings(Map.of(
-                "asdName", "ASD Fitness Legion Club",
+                "asdName", "ASD Fitness GymFlow Club",
                 "asdFiscalCode", "98765432101",
                 "asdRasdNumber", "998877"
             ))

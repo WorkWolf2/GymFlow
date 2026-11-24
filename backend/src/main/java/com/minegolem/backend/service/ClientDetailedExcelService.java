@@ -118,7 +118,7 @@ public class ClientDetailedExcelService {
             // Riga Titolo
             Row titleRow = sheet.createRow(0);
             Cell titleCell = titleRow.createCell(0);
-            titleCell.setCellValue("REPORT DETTAGLIATO CLIENTI - LEGION GYMFLOW (Estrazione al " + today.format(DATE_FORMATTER) + ")");
+            titleCell.setCellValue("REPORT DETTAGLIATO CLIENTI - GYMFLOW (Estrazione al " + today.format(DATE_FORMATTER) + ")");
             titleCell.setCellStyle(titleStyle);
 
             // Intestazioni Colonne

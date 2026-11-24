@@ -26,5 +26,7 @@ public interface NfcTagRepository extends JpaRepository<NfcTag, UUID> {
     }
 
     List<NfcTag> findByGymIdAndUserIsNullAndActiveTrue(UUID gymId);
+    @EntityGraph(attributePaths = {"user"})
+    List<NfcTag> findByGymIdAndActiveTrue(UUID gymId);
     boolean existsByTagUid(String tagUid);
 }

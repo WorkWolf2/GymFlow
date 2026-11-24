@@ -1,48 +1,67 @@
 ﻿<!DOCTYPE html>
 <html lang="it" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(title='Accessi', hideNav=false, content=~{::div.accesses-content})}">
 <body>
-    <div class="accesses-content space-y-4">
-        <div class="flex items-center justify-between gap-3">
+    <div class="accesses-content app-page">
+        <div class="page-header stagger-item">
             <div>
-                <h1 class="text-xl font-semibold text-foreground">Registro Accessi</h1>
-                <p class="text-sm text-foreground-muted mt-0.5">Storico degli ingressi in palestra</p>
+                <h1 class="page-title">Registro Accessi</h1>
+                <p class="page-subtitle">Storico degli ingressi al tornello e varchi</p>
             </div>
             <button type="button" id="open-door-btn" class="btn-primary flex items-center gap-2">
-                <i data-lucide="door-open" class="w-[15px] h-[15px]"></i>
-                Apri porta
+                <i data-lucide="door-open" class="w-4 h-4"></i>
+                <span>Apri varco manuale</span>
             </button>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="card p-4">
-                <p class="text-xs text-foreground-muted">Accessi oggi</p>
-                <p id="stat-accesses" class="text-2xl font-bold text-foreground mt-1">0</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 stagger-item">
+            <div class="card p-4 sm:p-5 flex flex-col justify-between hover:border-emerald-500/30 transition-colors">
+                <div class="flex items-center justify-between">
+                    <span class="stat-label">Accessi autorizzati oggi</span>
+                    <div class="size-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <p id="stat-accesses" class="stat-value text-emerald-400">0</p>
+                    <p class="text-[11px] text-foreground-subtle mt-0.5">Ingressi validati</p>
+                </div>
             </div>
-            <div class="card p-4">
-                <p class="text-xs text-foreground-muted">Negati oggi</p>
-                <p id="stat-denied" class="text-2xl font-bold text-danger mt-1">0</p>
+
+            <div class="card p-4 sm:p-5 flex flex-col justify-between hover:border-danger/30 transition-colors">
+                <div class="flex items-center justify-between">
+                    <span class="stat-label">Accessi negati oggi</span>
+                    <div class="size-8 rounded-lg bg-danger/10 border border-danger/20 flex items-center justify-center text-danger">
+                        <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <p id="stat-denied" class="stat-value text-danger">0</p>
+                    <p class="text-[11px] text-foreground-subtle mt-0.5">Respinte o non autorizzate</p>
+                </div>
+            </div>
+
+            <div class="card p-4 sm:p-5 flex flex-col justify-between sm:col-span-2 lg:col-span-1">
+                <div class="flex items-center justify-between">
+                    <span class="stat-label">Convalida manuale rapida</span>
+                    <i data-lucide="scan" class="w-4 h-4 text-accent"></i>
+                </div>
+                <form id="manual-access-form" class="mt-2 flex gap-2">
+                    <input type="text" id="manual-access-id" class="input font-mono text-xs sm:text-sm h-9" placeholder="ID cliente o Tag NFC..." required />
+                    <button type="submit" id="manual-access-btn" class="btn-primary shrink-0 px-3 min-h-9 text-xs">
+                        <i data-lucide="badge-check" class="w-3.5 h-3.5"></i>
+                        <span>Valida</span>
+                    </button>
+                </form>
             </div>
         </div>
 
-        <div class="card p-4">
-            <form id="manual-access-form" class="flex flex-col sm:flex-row gap-3 sm:items-end">
-                <div class="flex-1">
-                    <label class="block text-xs font-medium text-foreground-muted mb-1.5">ID cliente o tag NFC</label>
-                    <input type="text" id="manual-access-id" class="input font-mono" placeholder="Es. 123 oppure 04AB1234" required />
-                </div>
-                <button type="submit" id="manual-access-btn" class="btn-primary flex items-center justify-center gap-2">
-                    <i data-lucide="badge-check" class="w-[15px] h-[15px]"></i>
-                    Convalida entrata
-                </button>
-            </form>
-        </div>
-        <div class="card overflow-hidden">
-            <div class="flex items-center gap-4 px-5 py-2.5 border-b border-surface-border bg-background-tertiary">
-                <div class="flex-1 text-xs font-medium text-foreground-muted">Cliente</div>
-                <div class="flex-1 text-xs font-medium text-foreground-muted">Codice accesso</div>
-                <div class="flex-1 text-xs font-medium text-foreground-muted">Dispositivo</div>
-                <div class="flex-1 text-xs font-medium text-foreground-muted">Esito</div>
-                <div class="flex-1 text-xs font-medium text-foreground-muted">Ora</div>
+        <div class="card overflow-hidden stagger-item">
+            <div class="flex items-center gap-4 px-6 py-3.5 border-b border-surface-border bg-surface-hover/20 text-[10px] font-bold text-foreground-subtle tracking-wider uppercase select-none">
+                <div class="flex-1">Cliente</div>
+                <div class="flex-1">Codice accesso</div>
+                <div class="flex-1">Dispositivo</div>
+                <div class="flex-1">Esito</div>
+                <div class="flex-1 text-right">Ora</div>
             </div>
             <div id="accesses-list" class="divide-y divide-surface-border">
                 <p class="px-5 py-8 text-center text-sm text-foreground-subtle">Caricamento in corso...</p>
@@ -169,7 +188,7 @@
                     });
                 });
 
-                window.LegionAsdRefreshAccesses = refresh;
+                window.GymFlowRefreshAccesses = refresh;
                 refresh();
             });
         </script>

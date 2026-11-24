@@ -62,14 +62,14 @@ public class ClientSheetPdfService {
         response.setContentType("application/pdf");
         response.setHeader("Content-Disposition", "attachment; filename=\"" + filename + "\"");
 
-        Font titleFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 18, new Color(30, 30, 36));
-        Font subtitleFont = FontFactory.getFont(FontFactory.HELVETICA, 10, new Color(136, 136, 160));
-        Font gymFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12, new Color(232, 200, 74));
-        Font sectionFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11, new Color(30, 30, 36));
-        Font labelFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9, new Color(100, 100, 120));
-        Font valueFont = FontFactory.getFont(FontFactory.HELVETICA, 9, new Color(30, 30, 36));
-        Font headerFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9, Color.WHITE);
-        Font cellFont = FontFactory.getFont(FontFactory.HELVETICA, 8, new Color(30, 30, 36));
+        Font titleFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 18, new Color(15, 23, 42));
+        Font subtitleFont = FontFactory.getFont(FontFactory.HELVETICA, 9.5f, new Color(100, 116, 139));
+        Font gymFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 13, new Color(79, 70, 229));
+        Font sectionFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11, new Color(15, 23, 42));
+        Font labelFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8.5f, new Color(100, 116, 139));
+        Font valueFont = FontFactory.getFont(FontFactory.HELVETICA, 8.5f, new Color(15, 23, 42));
+        Font headerFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8.5f, Color.WHITE);
+        Font cellFont = FontFactory.getFont(FontFactory.HELVETICA, 8.5f, new Color(30, 41, 59));
 
         Document document = new Document(PageSize.A4, 36, 36, 54, 36);
         PdfWriter writer = PdfWriter.getInstance(document, response.getOutputStream());
@@ -79,7 +79,7 @@ public class ClientSheetPdfService {
         PdfPTable headerTable = new PdfPTable(2);
         headerTable.setWidthPercentage(100);
         headerTable.setWidths(new float[]{1.2f, 0.8f});
-        headerTable.setSpacingAfter(10f);
+        headerTable.setSpacingAfter(8f);
 
         PdfPCell gymCell = new PdfPCell();
         gymCell.setBorder(PdfPCell.NO_BORDER);
@@ -103,16 +103,25 @@ public class ClientSheetPdfService {
         headerTable.addCell(titleCell);
         document.add(headerTable);
 
-        addGoldLine(document);
+        addAccentLine(document);
 
-        document.add(new Paragraph(user.getFullName(), FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14, new Color(30, 30, 36))));
-        document.add(new Paragraph(
-            "ID cliente #" + user.getClientCode(),
-            subtitleFont
-        ));
-        document.add(Chunk.NEWLINE);
+        // Client Header Badge Card
+        PdfPTable clientBadgeTable = new PdfPTable(1);
+        clientBadgeTable.setWidthPercentage(100);
+        clientBadgeTable.setSpacingAfter(12f);
+        PdfPCell badgeCell = new PdfPCell();
+        badgeCell.setBackgroundColor(new Color(248, 250, 252));
+        badgeCell.setBorderColor(new Color(226, 232, 240));
+        badgeCell.setBorderWidth(1f);
+        badgeCell.setPadding(10f);
+        badgeCell.addElement(new Paragraph(user.getFullName(), FontFactory.getFont(FontFactory.HELVETICA_BOLD, 15, new Color(15, 23, 42))));
+        Paragraph pCode = new Paragraph("Codice Univoco: #" + user.getClientCode(), FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9, new Color(79, 70, 229)));
+        pCode.setSpacingBefore(2f);
+        badgeCell.addElement(pCode);
+        clientBadgeTable.addCell(badgeCell);
+        document.add(clientBadgeTable);
 
-        document.add(new Paragraph("Anagrafica", sectionFont));
+        document.add(new Paragraph("ANAGRAFICA CLIENTE", sectionFont));
         document.add(spacer(4f));
         document.add(fieldTable(labelFont, valueFont,
             row("Codice cliente", "#" + user.getClientCode()),
@@ -128,25 +137,32 @@ public class ClientSheetPdfService {
         ));
         document.add(spacer(8f));
 
-        document.add(new Paragraph("Certificato medico e accesso", sectionFont));
+        document.add(new Paragraph("CERTIFICATO MEDICO & DISPOSITIVO ACCESSO", sectionFont));
         document.add(spacer(4f));
         MedicalCertificate cert = certOpt.orElse(null);
         document.add(fieldTable(labelFont, valueFont,
-            row("Certificato", certStatusLabel(cert)),
-            row("Emissione certificato", cert != null ? formatDate(cert.getIssuedDate()) : "—"),
-            row("Scadenza certificato", cert != null ? formatDate(cert.getExpiryDate()) : "—"),
-            row("Tag NFC", nfcUid != null ? nfcUid : "Non assegnato")
+            row("Stato Certificato", certStatusLabel(cert)),
+            row("Data Emissione", cert != null ? formatDate(cert.getIssuedDate()) : "—"),
+            row("Data Scadenza", cert != null ? formatDate(cert.getExpiryDate()) : "—"),
+            row("Tag NFC Tornello", nfcUid != null ? nfcUid : "Non assegnato")
         ));
         document.add(spacer(8f));
 
         if (user.getNotes() != null && !user.getNotes().isBlank()) {
-            document.add(new Paragraph("Note", sectionFont));
+            document.add(new Paragraph("NOTE OPERATIVE", sectionFont));
             document.add(spacer(4f));
-            document.add(new Paragraph(user.getNotes().trim(), valueFont));
-            document.add(spacer(8f));
+            PdfPTable notesTable = new PdfPTable(1);
+            notesTable.setWidthPercentage(100);
+            notesTable.setSpacingAfter(8f);
+            PdfPCell nCell = new PdfPCell(new Phrase(user.getNotes().trim(), valueFont));
+            nCell.setBackgroundColor(new Color(248, 250, 252));
+            nCell.setBorderColor(new Color(226, 232, 240));
+            nCell.setPadding(8f);
+            notesTable.addCell(nCell);
+            document.add(notesTable);
         }
 
-        document.add(new Paragraph("Abbonamenti", sectionFont));
+        document.add(new Paragraph("STORICO ABBONAMENTI", sectionFont));
         document.add(spacer(4f));
         if (subscriptions.isEmpty()) {
             document.add(new Paragraph("Nessun abbonamento registrato.", subtitleFont));
@@ -155,10 +171,10 @@ public class ClientSheetPdfService {
         }
         document.add(spacer(8f));
 
-        document.add(new Paragraph("Ultimi pagamenti", sectionFont));
+        document.add(new Paragraph("ULTIMI MOVIMENTI CASSA", sectionFont));
         if (payments.size() == MAX_PAYMENTS_IN_PDF) {
             document.add(new Paragraph(
-                "(mostrati gli ultimi " + MAX_PAYMENTS_IN_PDF + " movimenti)",
+                "(mostrati gli ultimi " + MAX_PAYMENTS_IN_PDF + " movimenti registrati)",
                 subtitleFont
             ));
         }
@@ -179,22 +195,28 @@ public class ClientSheetPdfService {
         table.setWidths(new float[]{2.2f, 1.2f, 1.2f, 1f, 1f});
         table.setSpacingBefore(2f);
 
-        Color headerBg = new Color(45, 45, 55);
-        addHeaderCell(table, "Piano", headerFont, headerBg);
-        addHeaderCell(table, "Inizio", headerFont, headerBg);
-        addHeaderCell(table, "Scadenza", headerFont, headerBg);
-        addHeaderCell(table, "Prezzo", headerFont, headerBg);
-        addHeaderCell(table, "Stato", headerFont, headerBg);
+        Color headerBg = new Color(30, 41, 59); // Slate 800
+        addHeaderCell(table, "PIANO", headerFont, headerBg);
+        addHeaderCell(table, "INIZIO", headerFont, headerBg);
+        addHeaderCell(table, "SCADENZA", headerFont, headerBg);
+        addHeaderCell(table, "PREZZO", headerFont, headerBg);
+        addHeaderCell(table, "STATO", headerFont, headerBg);
 
+        boolean alt = false;
         for (Subscription sub : subscriptions) {
+            Color rowBg = alt ? new Color(248, 250, 252) : Color.WHITE;
+            alt = !alt;
             String status = sub.isActive() ? "Attivo"
                 : sub.isExpired() ? "Scaduto"
                 : "Programmato";
-            addCell(table, sub.getSubscriptionType().getName(), cellFont);
-            addCell(table, formatDate(sub.getStartDate()), cellFont);
-            addCell(table, formatDate(sub.getEndDate()), cellFont);
-            addCell(table, formatMoney(sub.getPrice()), cellFont);
-            addCell(table, status, cellFont);
+            Color statusColor = sub.isActive() ? new Color(21, 128, 61) : sub.isExpired() ? new Color(185, 28, 28) : new Color(100, 116, 139);
+            Font statusFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8.5f, statusColor);
+
+            addCellWithBg(table, sub.getSubscriptionType().getName(), cellFont, rowBg);
+            addCellWithBg(table, formatDate(sub.getStartDate()), cellFont, rowBg);
+            addCellWithBg(table, formatDate(sub.getEndDate()), cellFont, rowBg);
+            addCellWithBg(table, formatMoney(sub.getPrice()), cellFont, rowBg);
+            addCellWithBg(table, status, statusFont, rowBg);
         }
         return table;
     }
@@ -206,20 +228,26 @@ public class ClientSheetPdfService {
         table.setWidths(new float[]{1.2f, 1.2f, 1.4f, 2.2f});
         table.setSpacingBefore(2f);
 
-        Color headerBg = new Color(45, 45, 55);
-        addHeaderCell(table, "Data", headerFont, headerBg);
-        addHeaderCell(table, "Importo", headerFont, headerBg);
-        addHeaderCell(table, "Metodo", headerFont, headerBg);
-        addHeaderCell(table, "Note", headerFont, headerBg);
+        Color headerBg = new Color(30, 41, 59); // Slate 800
+        addHeaderCell(table, "DATA", headerFont, headerBg);
+        addHeaderCell(table, "IMPORTO", headerFont, headerBg);
+        addHeaderCell(table, "METODO", headerFont, headerBg);
+        addHeaderCell(table, "NOTE", headerFont, headerBg);
 
         NumberFormat currency = NumberFormat.getCurrencyInstance(Locale.ITALY);
+        boolean alt = false;
         for (Payment payment : payments) {
+            Color rowBg = alt ? new Color(248, 250, 252) : Color.WHITE;
+            alt = !alt;
             boolean expense = payment.getType() == PaymentType.EXPENSE;
             String amount = (expense ? "− " : "") + currency.format(payment.getAmount().abs());
-            addCell(table, formatDate(payment.getPaymentDate()), cellFont);
-            addCell(table, amount, cellFont);
-            addCell(table, formatPaymentMethod(payment.getMethod()), cellFont);
-            addCell(table, dash(payment.getNotes()), cellFont);
+            Color amountColor = expense ? new Color(185, 28, 28) : new Color(21, 128, 61);
+            Font amtFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8.5f, amountColor);
+
+            addCellWithBg(table, formatDate(payment.getPaymentDate()), cellFont, rowBg);
+            addCellWithBg(table, amount, amtFont, rowBg);
+            addCellWithBg(table, formatPaymentMethod(payment.getMethod()), cellFont, rowBg);
+            addCellWithBg(table, dash(payment.getNotes()), cellFont, rowBg);
         }
         return table;
     }
@@ -228,15 +256,21 @@ public class ClientSheetPdfService {
         PdfPTable table = new PdfPTable(2);
         table.setWidthPercentage(100);
         table.setWidths(new float[]{1f, 2.2f});
+        table.setSpacingAfter(2f);
+        boolean alt = false;
         for (String[] row : rows) {
+            Color rowBg = alt ? new Color(248, 250, 252) : Color.WHITE;
+            alt = !alt;
             PdfPCell labelCell = new PdfPCell(new Phrase(row[0], labelFont));
-            labelCell.setBorder(PdfPCell.NO_BORDER);
-            labelCell.setPaddingBottom(4f);
+            labelCell.setBackgroundColor(rowBg);
+            labelCell.setBorderColor(new Color(226, 232, 240));
+            labelCell.setPadding(5f);
             table.addCell(labelCell);
 
             PdfPCell valueCell = new PdfPCell(new Phrase(dash(row[1]), valueFont));
-            valueCell.setBorder(PdfPCell.NO_BORDER);
-            valueCell.setPaddingBottom(4f);
+            valueCell.setBackgroundColor(rowBg);
+            valueCell.setBorderColor(new Color(226, 232, 240));
+            valueCell.setPadding(5f);
             table.addCell(valueCell);
         }
         return table;
@@ -246,13 +280,13 @@ public class ClientSheetPdfService {
         return new String[]{label, value};
     }
 
-    private static void addGoldLine(Document document) throws DocumentException {
+    private static void addAccentLine(Document document) throws DocumentException {
         PdfPTable lineTable = new PdfPTable(1);
         lineTable.setWidthPercentage(100);
         lineTable.setSpacingAfter(12f);
         PdfPCell lineCell = new PdfPCell();
-        lineCell.setBackgroundColor(new Color(232, 200, 74));
-        lineCell.setFixedHeight(3f);
+        lineCell.setBackgroundColor(new Color(79, 70, 229));
+        lineCell.setFixedHeight(2.5f);
         lineCell.setBorder(PdfPCell.NO_BORDER);
         lineTable.addCell(lineCell);
         document.add(lineTable);
@@ -267,15 +301,20 @@ public class ClientSheetPdfService {
     private static void addHeaderCell(PdfPTable table, String text, Font font, Color bg) {
         PdfPCell cell = new PdfPCell(new Phrase(text, font));
         cell.setBackgroundColor(bg);
-        cell.setPadding(6f);
-        cell.setBorderColor(new Color(229, 231, 235));
+        cell.setPadding(6.5f);
+        cell.setBorderColor(new Color(51, 65, 85));
         table.addCell(cell);
     }
 
     private static void addCell(PdfPTable table, String text, Font font) {
+        addCellWithBg(table, text, font, Color.WHITE);
+    }
+
+    private static void addCellWithBg(PdfPTable table, String text, Font font, Color bg) {
         PdfPCell cell = new PdfPCell(new Phrase(text != null ? text : "—", font));
-        cell.setPadding(5f);
-        cell.setBorderColor(new Color(229, 231, 235));
+        cell.setBackgroundColor(bg);
+        cell.setPadding(6f);
+        cell.setBorderColor(new Color(226, 232, 240));
         table.addCell(cell);
     }
 

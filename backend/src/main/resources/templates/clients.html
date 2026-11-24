@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(title='Clienti', hideNav=false, content=~{::div.clients-content})}">
 <body>
-    <div class="clients-content space-y-5">
+    <div class="clients-content app-page">
         <!-- Page Header -->
         <div class="flex items-center justify-between stagger-item flex-wrap gap-4">
             <div>
@@ -40,13 +40,13 @@
                         class="h-10 pl-8 pr-7 text-xs sm:text-sm font-medium rounded-xl bg-transparent text-white focus:outline-none w-auto max-w-[170px] cursor-pointer appearance-none"
                         style="color: #ffffff !important;"
                         title="Filtra per stato cliente">
-                        <option value="" style="background-color: #1b1b1d; color: #ffffff;">Tutti gli stati</option>
-                        <option value="ACTIVE_SUB" style="background-color: #1b1b1d; color: #ffffff;">Abbonamento attivo</option>
-                        <option value="EXPIRED_SUB" style="background-color: #1b1b1d; color: #ffffff;">Abbonamento scaduto</option>
-                        <option value="VALID_CERT" style="background-color: #1b1b1d; color: #ffffff;">Certificato valido</option>
-                        <option value="EXPIRED_CERT" style="background-color: #1b1b1d; color: #ffffff;">Certificato scaduto</option>
-                        <option value="HAS_NFC" style="background-color: #1b1b1d; color: #ffffff;">Con Tag NFC</option>
-                        <option value="WITHOUT_NFC" style="background-color: #1b1b1d; color: #ffffff;">Senza Tag NFC</option>
+                        <option value="" style="background-color: #18181b; color: #ffffff;">Tutti gli stati</option>
+                        <option value="ACTIVE_SUB" style="background-color: #18181b; color: #ffffff;">Abbonamento attivo</option>
+                        <option value="EXPIRED_SUB" style="background-color: #18181b; color: #ffffff;">Abbonamento scaduto</option>
+                        <option value="VALID_CERT" style="background-color: #18181b; color: #ffffff;">Certificato valido</option>
+                        <option value="EXPIRED_CERT" style="background-color: #18181b; color: #ffffff;">Certificato scaduto</option>
+                        <option value="HAS_NFC" style="background-color: #18181b; color: #ffffff;">Con Tag NFC</option>
+                        <option value="WITHOUT_NFC" style="background-color: #18181b; color: #ffffff;">Senza Tag NFC</option>
                     </select>
                     <i data-lucide="chevron-down" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-foreground-muted w-3.5 h-3.5 pointer-events-none"></i>
                 </div>
@@ -58,7 +58,7 @@
                         class="h-10 pl-8 pr-7 text-xs sm:text-sm font-medium rounded-xl bg-transparent text-white focus:outline-none w-auto max-w-[165px] cursor-pointer appearance-none"
                         style="color: #ffffff !important;"
                         title="Filtra per pacchetto">
-                        <option value="" style="background-color: #1b1b1d; color: #ffffff;">Tutti i pacchetti</option>
+                        <option value="" style="background-color: #18181b; color: #ffffff;">Tutti i pacchetti</option>
                     </select>
                     <i data-lucide="chevron-down" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-foreground-muted w-3.5 h-3.5 pointer-events-none"></i>
                 </div>
@@ -162,9 +162,9 @@
                         type: 'GET',
                         success: function(types) {
                             const select = $('#package-filter');
-                            select.empty().append('<option value="" style="background-color: #1b1b1d; color: #ffffff;">Tutti i pacchetti</option>');
+                            select.empty().append('<option value="" style="background-color: #18181b; color: #ffffff;">Tutti i pacchetti</option>');
                             types.forEach(function(t) {
-                                select.append(`<option value="${t.name}" style="background-color: #1b1b1d; color: #ffffff;">Pacchetto: ${t.name}</option>`);
+                                select.append(`<option value="${t.name}" style="background-color: #18181b; color: #ffffff;">Pacchetto: ${t.name}</option>`);
                             });
                         }
                     });
@@ -411,7 +411,7 @@
                 }
 
                 // Initial Load
-                window.LegionAsdRefreshClients = loadClients;
+                window.GymFlowRefreshClients = loadClients;
                 loadClients();
                 if (window.lucide) lucide.createIcons();
 

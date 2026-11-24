@@ -67,17 +67,17 @@ public class PaymentReportService {
         document.open();
         
         // Define beautiful fonts
-        Font titleFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 18, new Color(30, 30, 36));
-        Font subtitleFont = FontFactory.getFont(FontFactory.HELVETICA, 10, new Color(136, 136, 160));
-        Font gymFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12, new Color(232, 200, 74)); // Gym SaaS gold accent
-        Font headerFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10, Color.WHITE);
-        Font cellFont = FontFactory.getFont(FontFactory.HELVETICA, 9, new Color(30, 30, 36));
-        Font totalFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10, new Color(30, 30, 36));
+        Font titleFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 18, new Color(15, 23, 42));
+        Font subtitleFont = FontFactory.getFont(FontFactory.HELVETICA, 9.5f, new Color(100, 116, 139));
+        Font gymFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 13, new Color(79, 70, 229)); // GymFlow Indigo accent
+        Font headerFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8.5f, Color.WHITE);
+        Font cellFont = FontFactory.getFont(FontFactory.HELVETICA, 8.5f, new Color(30, 41, 59));
+        Font totalFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9.5f, new Color(15, 23, 42));
         
         // 1. Header Section (Gym Name and Info)
         PdfPTable headerTable = new PdfPTable(2);
         headerTable.setWidthPercentage(100);
-        headerTable.setSpacingAfter(10f);
+        headerTable.setSpacingAfter(8f);
         
         // Col widths
         headerTable.setWidths(new float[]{1.2f, 0.8f});
@@ -101,7 +101,7 @@ public class PaymentReportService {
         PdfPCell titleCell = new PdfPCell();
         titleCell.setBorder(PdfPCell.NO_BORDER);
         
-        Paragraph titleP = new Paragraph("REPORT CASSA", titleFont);
+        Paragraph titleP = new Paragraph("REPORT MOVIMENTI CASSA", titleFont);
         titleP.setAlignment(Element.ALIGN_RIGHT);
         titleCell.addElement(titleP);
         
@@ -112,14 +112,14 @@ public class PaymentReportService {
         headerTable.addCell(titleCell);
         document.add(headerTable);
         
-        // Add beautiful solid gold line
+        // Add solid Indigo accent line
         PdfPTable lineTable = new PdfPTable(1);
         lineTable.setWidthPercentage(100);
-        lineTable.setSpacingAfter(15f);
+        lineTable.setSpacingAfter(14f);
         PdfPCell lineCell = new PdfPCell();
-        lineCell.setBackgroundColor(new Color(232, 200, 74));
+        lineCell.setBackgroundColor(new Color(79, 70, 229));
         lineCell.setBorder(PdfPCell.NO_BORDER);
-        lineCell.setFixedHeight(2f);
+        lineCell.setFixedHeight(2.5f);
         lineTable.addCell(lineCell);
         document.add(lineTable);
 
@@ -140,37 +140,37 @@ public class PaymentReportService {
         
         PdfPTable summaryTable = new PdfPTable(3);
         summaryTable.setWidthPercentage(100);
-        summaryTable.setSpacingAfter(20f);
+        summaryTable.setSpacingAfter(18f);
         summaryTable.setWidths(new float[]{1f, 1f, 1f});
         
         // Income Card
         PdfPCell incassiCard = new PdfPCell();
-        incassiCard.setBackgroundColor(new Color(240, 253, 250)); // Light green-teal
-        incassiCard.setBorderColor(new Color(209, 250, 229));
+        incassiCard.setBackgroundColor(new Color(240, 253, 244)); // Light emerald
+        incassiCard.setBorderColor(new Color(187, 247, 208));
         incassiCard.setBorderWidth(1f);
-        incassiCard.setPadding(10f);
-        incassiCard.addElement(new Paragraph("TOTALE INCASSI", FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8, new Color(5, 150, 105))));
-        incassiCard.addElement(new Paragraph(currencyFormat.format(totalIncome), FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14, new Color(4, 120, 87))));
+        incassiCard.setPadding(9f);
+        incassiCard.addElement(new Paragraph("TOTALE INCASSI", FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8, new Color(22, 101, 52))));
+        incassiCard.addElement(new Paragraph(currencyFormat.format(totalIncome), FontFactory.getFont(FontFactory.HELVETICA_BOLD, 15, new Color(21, 128, 61))));
         summaryTable.addCell(incassiCard);
         
         // Expense Card
         PdfPCell usciteCard = new PdfPCell();
         usciteCard.setBackgroundColor(new Color(254, 242, 242)); // Light red
-        usciteCard.setBorderColor(new Color(254, 226, 226));
+        usciteCard.setBorderColor(new Color(254, 202, 202));
         usciteCard.setBorderWidth(1f);
-        usciteCard.setPadding(10f);
-        usciteCard.addElement(new Paragraph("TOTALE USCITE", FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8, new Color(220, 38, 38))));
-        usciteCard.addElement(new Paragraph(currencyFormat.format(totalExpense), FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14, new Color(185, 28, 28))));
+        usciteCard.setPadding(9f);
+        usciteCard.addElement(new Paragraph("TOTALE USCITE", FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8, new Color(185, 28, 28))));
+        usciteCard.addElement(new Paragraph(currencyFormat.format(totalExpense), FontFactory.getFont(FontFactory.HELVETICA_BOLD, 15, new Color(185, 28, 28))));
         summaryTable.addCell(usciteCard);
         
         // Net Card
         PdfPCell nettoCard = new PdfPCell();
-        nettoCard.setBackgroundColor(new Color(254, 252, 232)); // Light gold
-        nettoCard.setBorderColor(new Color(254, 249, 195));
+        nettoCard.setBackgroundColor(new Color(238, 242, 255)); // Light indigo
+        nettoCard.setBorderColor(new Color(199, 210, 254));
         nettoCard.setBorderWidth(1f);
-        nettoCard.setPadding(10f);
-        nettoCard.addElement(new Paragraph("SALDO NETTO", FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8, new Color(161, 98, 7))));
-        nettoCard.addElement(new Paragraph(currencyFormat.format(netTotal), FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14, new Color(113, 63, 18))));
+        nettoCard.setPadding(9f);
+        nettoCard.addElement(new Paragraph("SALDO NETTO", FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8, new Color(67, 56, 202))));
+        nettoCard.addElement(new Paragraph(currencyFormat.format(netTotal), FontFactory.getFont(FontFactory.HELVETICA_BOLD, 15, new Color(79, 70, 229))));
         summaryTable.addCell(nettoCard);
         
         document.add(summaryTable);
@@ -182,13 +182,13 @@ public class PaymentReportService {
         
         // Headers
         String[] headers = {"DATA", "TIPO", "CLIENTE", "METODO", "NOTE", "IMPORTO"};
-        Color headerBg = new Color(30, 30, 36);
+        Color headerBg = new Color(30, 41, 59); // Slate 800
         
         for (String h : headers) {
             PdfPCell cell = new PdfPCell();
             cell.setBackgroundColor(headerBg);
-            cell.setPadding(6f);
-            cell.setBorderColor(new Color(42, 42, 53));
+            cell.setPadding(7f);
+            cell.setBorderColor(new Color(51, 65, 85));
             
             Paragraph p = new Paragraph(h, headerFont);
             if (h.equals("IMPORTO")) {
@@ -205,25 +205,25 @@ public class PaymentReportService {
         DateTimeFormatter dtf = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         
         for (Payment p : payments) {
-            Color rowBg = alternate ? new Color(249, 250, 251) : Color.WHITE;
+            Color rowBg = alternate ? new Color(248, 250, 252) : Color.WHITE;
             alternate = !alternate;
-            Color borderColor = new Color(229, 231, 235);
+            Color borderColor = new Color(226, 232, 240);
             
             // Date
             PdfPCell cDate = new PdfPCell();
             cDate.setBackgroundColor(rowBg);
-            cDate.setPadding(6f);
+            cDate.setPadding(6.5f);
             cDate.setBorderColor(borderColor);
             cDate.addElement(new Paragraph(p.getPaymentDate().format(dtf), cellFont));
             pdfTable.addCell(cDate);
             
             // Type
             String typeStr = p.getType() == PaymentType.EXPENSE ? "Uscita" : "Incasso";
-            Color typeColor = p.getType() == PaymentType.EXPENSE ? new Color(220, 38, 38) : new Color(5, 150, 105);
-            Font typeFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9, typeColor);
+            Color typeColor = p.getType() == PaymentType.EXPENSE ? new Color(220, 38, 38) : new Color(21, 128, 61);
+            Font typeFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8.5f, typeColor);
             PdfPCell cType = new PdfPCell();
             cType.setBackgroundColor(rowBg);
-            cType.setPadding(6f);
+            cType.setPadding(6.5f);
             cType.setBorderColor(borderColor);
             cType.addElement(new Paragraph(typeStr, typeFont));
             pdfTable.addCell(cType);
@@ -233,7 +233,7 @@ public class PaymentReportService {
             String clientName = user != null ? user.getFullName() : "—";
             PdfPCell cClient = new PdfPCell();
             cClient.setBackgroundColor(rowBg);
-            cClient.setPadding(6f);
+            cClient.setPadding(6.5f);
             cClient.setBorderColor(borderColor);
             cClient.addElement(new Paragraph(clientName, cellFont));
             pdfTable.addCell(cClient);
@@ -247,7 +247,7 @@ public class PaymentReportService {
             };
             PdfPCell cMethod = new PdfPCell();
             cMethod.setBackgroundColor(rowBg);
-            cMethod.setPadding(6f);
+            cMethod.setPadding(6.5f);
             cMethod.setBorderColor(borderColor);
             cMethod.addElement(new Paragraph(methodStr, cellFont));
             pdfTable.addCell(cMethod);
@@ -256,7 +256,7 @@ public class PaymentReportService {
             String notesStr = p.getNotes() != null ? p.getNotes() : "—";
             PdfPCell cNotes = new PdfPCell();
             cNotes.setBackgroundColor(rowBg);
-            cNotes.setPadding(6f);
+            cNotes.setPadding(6.5f);
             cNotes.setBorderColor(borderColor);
             cNotes.addElement(new Paragraph(notesStr, cellFont));
             pdfTable.addCell(cNotes);
@@ -265,10 +265,10 @@ public class PaymentReportService {
             String amountStr = (p.getType() == PaymentType.EXPENSE ? "-" : "") + currencyFormat.format(p.getAmount());
             Font amountFont = p.getType() == PaymentType.EXPENSE 
                 ? FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9, new Color(220, 38, 38))
-                : FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9, new Color(5, 150, 105));
+                : FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9, new Color(21, 128, 61));
             PdfPCell cAmount = new PdfPCell();
             cAmount.setBackgroundColor(rowBg);
-            cAmount.setPadding(6f);
+            cAmount.setPadding(6.5f);
             cAmount.setBorderColor(borderColor);
             Paragraph amountP = new Paragraph(amountStr, amountFont);
             amountP.setAlignment(Element.ALIGN_RIGHT);
@@ -279,9 +279,9 @@ public class PaymentReportService {
         // Total row
         PdfPCell cTotalLabel = new PdfPCell();
         cTotalLabel.setColspan(5);
-        cTotalLabel.setBackgroundColor(new Color(243, 244, 246));
-        cTotalLabel.setPadding(8f);
-        cTotalLabel.setBorderColor(new Color(209, 213, 219));
+        cTotalLabel.setBackgroundColor(new Color(241, 245, 249));
+        cTotalLabel.setPadding(8.5f);
+        cTotalLabel.setBorderColor(new Color(203, 213, 225));
         Paragraph totalLabelP = new Paragraph("TOTALE GENERALE NETTO", totalFont);
         totalLabelP.setAlignment(Element.ALIGN_RIGHT);
         cTotalLabel.addElement(totalLabelP);
@@ -289,12 +289,12 @@ public class PaymentReportService {
         
         String netTotalStr = currencyFormat.format(netTotal);
         Font netTotalFont = netTotal.compareTo(BigDecimal.ZERO) >= 0
-            ? FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10, new Color(5, 150, 105))
-            : FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10, new Color(220, 38, 38));
+            ? FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10.5f, new Color(21, 128, 61))
+            : FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10.5f, new Color(220, 38, 38));
         PdfPCell cTotalVal = new PdfPCell();
-        cTotalVal.setBackgroundColor(new Color(243, 244, 246));
-        cTotalVal.setPadding(8f);
-        cTotalVal.setBorderColor(new Color(209, 213, 219));
+        cTotalVal.setBackgroundColor(new Color(241, 245, 249));
+        cTotalVal.setPadding(8.5f);
+        cTotalVal.setBorderColor(new Color(203, 213, 225));
         Paragraph totalValP = new Paragraph(netTotalStr, netTotalFont);
         totalValP.setAlignment(Element.ALIGN_RIGHT);
         cTotalVal.addElement(totalValP);
