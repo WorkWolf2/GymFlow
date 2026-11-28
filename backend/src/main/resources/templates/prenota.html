@@ -218,24 +218,24 @@
                         Accesso Rapido
                     </span>
 
-                    <h2 class="text-xl sm:text-2xl font-bold text-foreground tracking-tight">Scegli il tuo turno di allenamento</h2>
+                    <h2 id="welcome-greeting" class="text-xl sm:text-2xl font-bold text-foreground tracking-tight">Ciao! Indica il tuo orario di arrivo</h2>
 
                     <p class="text-sm sm:text-base text-foreground-muted leading-relaxed">
-                        Prenota la tua sessione in palestra in 3 semplici passaggi. Non serve registrazione o password.
+                        Bastano 30 secondi: scegli il giorno, indica l'orario di arrivo e scrivi il tuo nome. Nessuna password o registrazione.
                     </p>
 
                     <div class="flex flex-wrap items-center gap-2 pt-0.5 text-xs text-foreground-muted">
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-background border border-surface-border">
                             <i data-lucide="clock" class="w-3.5 h-3.5 text-accent"></i>
-                            Permanenza libera
+                            Allenati senza limiti di tempo
                         </span>
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-background border border-surface-border">
                             <i data-lucide="badge-check" class="w-3.5 h-3.5 text-success"></i>
-                            Conferma istantanea
+                            Conferma subito
                         </span>
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-background border border-surface-border">
                             <i data-lucide="shield-check" class="w-3.5 h-3.5 text-info"></i>
-                            Posto garantito
+                            Posto riservato
                         </span>
                     </div>
                 </div>
@@ -286,8 +286,8 @@
                 </label>
             </div>
 
-            <p id="step-1-hint" class="text-sm text-foreground-muted">
-                Tocca un giorno qui sotto per vedere le fasce orarie disponibili.
+            <p id="step-1-hint" class="text-sm text-foreground-muted flex items-center gap-2">
+                <span>1. Tocca qui sotto il giorno in cui vuoi venire in palestra.</span>
             </p>
 
             <!-- Horizontal Day Selector Carousel on Mobile, Grid on Desktop -->
@@ -310,20 +310,24 @@
                 </div>
             </div>
 
+            <p id="step-2-hint" class="text-sm text-foreground-muted">
+                Scegli l'orario di ingresso che preferisci.
+            </p>
+
             <!-- Capacity / Legend Pills -->
             <div class="flex flex-wrap items-center justify-between sm:justify-start gap-3 sm:gap-4 px-3.5 py-2.5 rounded-lg bg-background border border-surface-border text-xs">
-                <span class="text-foreground-subtle font-semibold text-[11px] uppercase tracking-wider mr-1 hidden sm:inline">Affluenza:</span>
+                <span class="text-foreground-subtle font-semibold text-[11px] uppercase tracking-wider mr-1 hidden sm:inline">Stato posti:</span>
                 <div class="flex items-center gap-1.5 text-success font-medium">
                     <span class="w-2.5 h-2.5 rounded-full bg-success"></span>
-                    <span>Libera (&lt;12)</span>
+                    <span>Posti liberi</span>
                 </div>
                 <div class="flex items-center gap-1.5 text-warning font-medium">
                     <span class="w-2.5 h-2.5 rounded-full bg-warning"></span>
-                    <span>Media (12-16)</span>
+                    <span>Si sta riempiendo</span>
                 </div>
                 <div class="flex items-center gap-1.5 text-danger font-medium">
                     <span class="w-2.5 h-2.5 rounded-full bg-danger"></span>
-                    <span>Picco (16+)</span>
+                    <span>Quasi pieno</span>
                 </div>
             </div>
 
@@ -337,7 +341,7 @@
         <!-- STEP 3: BOOKING DATA FORM                  -->
         <!-- ========================================== -->
         <section id="step-3-section" class="hidden space-y-3">
-            <form id="public-booking-form" class="rounded-xl bg-surface border border-surface-border p-4 sm:p-6 space-y-4 shadow-card relative overflow-hidden">
+            <form id="public-booking-form" novalidate class="rounded-xl bg-surface border border-surface-border p-4 sm:p-6 space-y-4 shadow-card relative overflow-hidden">
                 <div class="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-accent via-indigo-400 to-accent"></div>
 
                 <div class="flex items-center justify-between">
@@ -345,7 +349,7 @@
                         <span class="w-6 h-6 rounded-full bg-accent text-accent-foreground flex items-center justify-center text-xs font-bold shadow-subtle shrink-0">3</span>
                         <span>Inserisci i tuoi Dati</span>
                     </label>
-                    <span class="text-xs text-foreground-muted font-medium hidden sm:inline">Conferma immediata</span>
+                    <span class="text-xs text-foreground-muted font-medium hidden sm:inline">Ultimo passaggio</span>
                 </div>
 
                 <!-- Selected Slot Summary Banner -->
@@ -355,7 +359,7 @@
                             <i data-lucide="clock" class="w-5 h-5"></i>
                         </div>
                         <div class="min-w-0">
-                            <div id="summary-slot-label" class="text-base font-bold text-foreground truncate">Seleziona una fascia</div>
+                            <div id="summary-slot-label" class="text-base font-bold text-foreground truncate">Stai prenotando: --:--</div>
                             <div id="summary-date-label" class="text-xs sm:text-sm font-medium text-indigo-300 truncate">Giorno selezionato</div>
                         </div>
                     </div>
@@ -370,7 +374,7 @@
 
                 <!-- Full Name -->
                 <div>
-                    <label class="block text-sm font-medium text-foreground-muted mb-1.5 flex items-center gap-1">
+                    <label class="block text-sm font-medium text-foreground-muted mb-1.5 flex items-center gap-1" for="form-fullname">
                         <span>Nome e Cognome</span>
                         <span class="text-accent">*</span>
                     </label>
@@ -378,19 +382,23 @@
                         <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-foreground-subtle pointer-events-none">
                             <i data-lucide="user" class="w-4 h-4"></i>
                         </span>
-                        <input type="text" id="form-fullname" name="fullName" required placeholder="Es. Mario Rossi"
+                        <input type="text" id="form-fullname" name="fullName" required placeholder="Scrivi nome e cognome (es. Mario Rossi)"
                                class="w-full min-h-12 pl-10 pr-3.5 py-2.5 rounded-lg bg-background border border-surface-border text-foreground placeholder:text-foreground-subtle text-base focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/35 transition-all" />
                     </div>
+                    <p id="error-fullname" class="hidden mt-1.5 text-xs font-medium text-danger flex items-center gap-1.5">
+                        <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>
+                        <span>Inserisci il tuo nome e cognome per continuare.</span>
+                    </p>
                 </div>
 
                 <!-- Phone -->
                 <div>
-                    <label class="block text-sm font-medium text-foreground-muted mb-1.5 flex items-center justify-between gap-2">
+                    <label class="block text-sm font-medium text-foreground-muted mb-1.5 flex items-center justify-between gap-2" for="form-phone">
                         <span class="flex items-center gap-1">
                             <span>Numero di Telefono</span>
                             <span class="text-accent">*</span>
                         </span>
-                        <span class="text-xs text-foreground-subtle font-normal">Per conferme e orari</span>
+                        <span class="text-xs text-foreground-subtle font-normal">Serve per la conferma</span>
                     </label>
                     <div class="relative">
                         <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-foreground-subtle pointer-events-none">
@@ -399,6 +407,10 @@
                         <input type="tel" id="form-phone" name="phone" required placeholder="Es. 333 1234567"
                                class="w-full min-h-12 pl-10 pr-3.5 py-2.5 rounded-lg bg-background border border-surface-border text-foreground placeholder:text-foreground-subtle text-base font-mono focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/35 transition-all" />
                     </div>
+                    <p id="error-phone" class="hidden mt-1.5 text-xs font-medium text-danger flex items-center gap-1.5">
+                        <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>
+                        <span>Inserisci un numero di telefono valido (es. 333 1234567).</span>
+                    </p>
                 </div>
 
                 <!-- Email (Optional) -->
@@ -520,8 +532,24 @@
             // Initialize Lucide icons
             if (window.lucide) lucide.createIcons();
 
+            // Dynamic greeting based on time of day
+            updateWelcomeGreeting();
+
             // Prevent selecting past dates in custom date input
             $('#custom-date-input').attr('min', formatDateIso(new Date()));
+
+            function updateWelcomeGreeting() {
+                const hour = new Date().getHours();
+                let greeting = 'Ciao! Indica il tuo orario di arrivo';
+                if (hour >= 5 && hour < 12) {
+                    greeting = 'Buongiorno! Indica il tuo orario di arrivo';
+                } else if (hour >= 12 && hour < 18) {
+                    greeting = 'Buon pomeriggio! Indica il tuo orario di arrivo';
+                } else {
+                    greeting = 'Buonasera! Indica il tuo orario di arrivo';
+                }
+                $('#welcome-greeting').text(greeting);
+            }
 
             // Load Gym Info
             loadGymInfo();
@@ -690,7 +718,11 @@
                 void $step2[0].offsetWidth; // trigger reflow for replayable animation
                 $step2.addClass('animate-fade-in');
 
-                $('#step-1-hint').text(`Giorno selezionato: ${formatDisplayDate(iso)}`).removeClass('text-foreground-muted').addClass('text-accent font-medium');
+                $('#step-1-hint')
+                    .html(`<i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i><span>Hai scelto <strong>${formatDisplayDate(iso)}</strong> — ora scegli l'orario qui sotto.</span>`)
+                    .removeClass('text-foreground-muted')
+                    .addClass('text-success font-medium');
+                if (window.lucide) lucide.createIcons();
 
                 updateStepper();
                 updateSelectionSummary();
@@ -787,23 +819,27 @@
 
                     let statusDot = 'bg-success';
                     let badgeClass = 'bg-success-bg text-success';
-                    let statusText = 'Disponibile';
+                    let statusText = 'Posti liberi';
                     let cardClasses = isSelected ? 'selected cursor-pointer' : 'hover:bg-surface-hover hover:border-white/[0.14] cursor-pointer';
 
                     if (isPast) {
                         statusDot = 'bg-foreground-subtle';
                         badgeClass = 'bg-surface-active text-foreground-subtle';
-                        statusText = 'Trascorsa';
+                        statusText = 'Orario passato';
                         cardClasses = 'opacity-40 cursor-not-allowed bg-background/40 border-dashed border-surface-border pointer-events-none';
                     } else if (slot.status === 'MEDIUM') {
                         statusDot = 'bg-warning';
                         badgeClass = 'bg-warning-bg text-warning';
-                        statusText = 'Affluenza Media';
+                        statusText = 'Si sta riempiendo';
                     } else if (slot.status === 'HIGH') {
                         statusDot = 'bg-danger';
                         badgeClass = 'bg-danger-bg text-danger';
-                        statusText = 'Picco Orario';
+                        statusText = 'Quasi pieno!';
                     }
+
+                    const countLabel = isPast
+                        ? 'Chiusa'
+                        : (slot.count === 0 ? 'Libera' : `${slot.count} prenotati`);
 
                     const card = $(`
                         <div class="slot-card rounded-lg bg-background border border-surface-border p-4 sm:p-3.5 select-none flex flex-col justify-between gap-2.5 relative overflow-hidden ${cardClasses}"
@@ -824,7 +860,7 @@
                                     ${statusText}
                                 </span>
                                 <span class="text-[11px] font-mono text-foreground-subtle font-medium shrink-0">
-                                    ${isPast ? 'Chiusa' : `${slot.count} pres.`}
+                                    ${countLabel}
                                 </span>
                             </div>
                         </div>
@@ -897,12 +933,21 @@
                 if (selectedDateIso && selectedSlot) {
                     const formattedDate = formatDisplayDate(selectedDateIso);
                     const label = slotLabel || `${selectedSlot} - ${getNextHour(selectedSlot)}`;
-                    $('#summary-slot-label').text(`Fascia ${label}`);
+                    $('#summary-slot-label').text(`Stai prenotando: ${label}`);
                     $('#summary-date-label').text(formattedDate);
                     $('#selected-summary-box').removeClass('bg-background border-surface-border').addClass('bg-accent-muted border-accent/25');
+                    $('#step-2-hint')
+                        .html(`<i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i><span>Hai scelto <strong>${label}</strong> — completa i dati qui sotto per confermare.</span>`)
+                        .removeClass('text-foreground-muted')
+                        .addClass('text-success font-medium flex items-center gap-2');
+                    if (window.lucide) lucide.createIcons();
                 } else {
-                    $('#summary-slot-label').text('Seleziona una fascia oraria');
+                    $('#summary-slot-label').text('Stai prenotando: --:--');
                     $('#summary-date-label').text('Tocca uno degli orari sopra per confermare');
+                    $('#step-2-hint')
+                        .text("Scegli l'orario di ingresso che preferisci.")
+                        .removeClass('text-success font-medium flex items-center gap-2')
+                        .addClass('text-foreground-muted');
                 }
             }
 
@@ -914,6 +959,34 @@
                     return slot;
                 }
             }
+
+            // Clear inline field errors on input
+            function setFieldError(inputSel, errorSel, hasError, msg) {
+                const $input = $(inputSel);
+                const $err = $(errorSel);
+                if (hasError) {
+                    $input.removeClass('border-surface-border focus:border-accent focus:ring-accent/35')
+                          .addClass('border-danger ring-2 ring-danger/30 focus:border-danger focus:ring-danger/35');
+                    if (msg) $err.find('span').text(msg);
+                    $err.removeClass('hidden');
+                } else {
+                    $input.removeClass('border-danger ring-2 ring-danger/30 focus:border-danger focus:ring-danger/35')
+                          .addClass('border-surface-border focus:border-accent focus:ring-accent/35');
+                    $err.addClass('hidden');
+                }
+            }
+
+            $('#form-fullname').on('input', function() {
+                if ($(this).val().trim().length >= 2) {
+                    setFieldError('#form-fullname', '#error-fullname', false);
+                }
+            });
+
+            $('#form-phone').on('input', function() {
+                if ($(this).val().trim().length >= 5) {
+                    setFieldError('#form-phone', '#error-phone', false);
+                }
+            });
 
             // ==========================================
             // 5. Submit Booking Form
@@ -932,15 +1005,32 @@
                     showToast('Seleziona un giorno e una fascia oraria prima di confermare.', 'error');
                     return;
                 }
-                if (!fullName || !phone) {
-                    showToast('Compila nome, cognome e recapito telefonico.', 'error');
+
+                let firstInvalid = null;
+                if (fullName.length < 2) {
+                    setFieldError('#form-fullname', '#error-fullname', true, 'Inserisci il tuo nome e cognome per continuare.');
+                    firstInvalid = firstInvalid || '#form-fullname';
+                } else {
+                    setFieldError('#form-fullname', '#error-fullname', false);
+                }
+
+                if (phone.length < 5) {
+                    setFieldError('#form-phone', '#error-phone', true, 'Inserisci un numero di telefono valido (es. 333 1234567).');
+                    firstInvalid = firstInvalid || '#form-phone';
+                } else {
+                    setFieldError('#form-phone', '#error-phone', false);
+                }
+
+                if (firstInvalid) {
+                    scrollToElement(firstInvalid, 140);
+                    setTimeout(() => $(firstInvalid).trigger('focus'), 320);
                     return;
                 }
 
                 const submitBtn = $('#submit-booking-btn');
                 submitBtn.prop('disabled', true).html(`
-                    <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
-                    <span>SALVATAGGIO IN CORSO...</span>
+                    <i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i>
+                    <span>Salvataggio in corso...</span>
                 `);
                 if (window.lucide) lucide.createIcons();
 
@@ -974,8 +1064,8 @@
                     },
                     complete: function() {
                         submitBtn.prop('disabled', false).html(`
-                            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-                            <span>CONFERMA PRENOTAZIONE</span>
+                            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                            <span>Conferma Prenotazione</span>
                         `);
                         if (window.lucide) lucide.createIcons();
                     }
@@ -1020,7 +1110,9 @@
                 $('#form-selected-slot').val('');
                 $('.day-chip').removeClass('active').addClass('bg-background border-surface-border text-foreground-muted hover:bg-surface-hover hover:text-foreground hover:border-white/[0.14]');
                 $('.slot-card').removeClass('selected');
-                $('#step-1-hint').text('Tocca un giorno qui sotto per vedere le fasce orarie disponibili.').removeClass('text-accent font-medium').addClass('text-foreground-muted');
+                $('#step-1-hint').text('1. Tocca qui sotto il giorno in cui vuoi venire in palestra.').removeClass('text-success font-medium').addClass('text-foreground-muted');
+                setFieldError('#form-fullname', '#error-fullname', false);
+                setFieldError('#form-phone', '#error-phone', false);
                 $('#step-2-section').addClass('hidden').removeClass('animate-fade-in');
                 $('#step-3-section').addClass('hidden').removeClass('animate-fade-in');
                 updateStepper();
