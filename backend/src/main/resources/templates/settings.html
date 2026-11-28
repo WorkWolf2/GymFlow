@@ -1,76 +1,111 @@
 <!DOCTYPE html>
 <html lang="it" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(title='Impostazioni', hideNav=false, content=~{::div.settings-content})}">
 <body>
-<div class="settings-content app-page max-w-6xl p-0">
+<div class="settings-content app-page max-w-6xl">
 
     <!-- Page Header -->
-    <div class="flex items-center gap-3 border-b border-surface-border pb-4 mb-0">
+    <div class="page-header border-b border-surface-border pb-4">
         <div>
-            <h1 class="text-2xl font-bold text-foreground">Impostazioni</h1>
-            <p class="text-sm text-foreground-muted mt-0.5">Gestisci operatori, sicurezza, integrazioni e dati della palestra.</p>
+            <h1 class="text-2xl font-bold tracking-tight text-foreground">Impostazioni Palestra</h1>
+            <p class="text-xs sm:text-sm text-foreground-muted mt-1">Configura operatori, sicurezza, dati ASD, hardware NFC, email e backup.</p>
         </div>
     </div>
 
-    <!-- Settings Layout: inner sidebar + content panel -->
-    <div class="flex flex-col lg:flex-row min-h-[600px] gap-0">
+    <!-- Settings Layout: Phone-style inner sidebar + content panel -->
+    <div class="flex flex-col lg:flex-row items-start gap-6">
 
         <!-- ===== INNER SIDEBAR ===== -->
-        <nav id="settings-nav" class="w-full lg:w-60 shrink-0 border-b lg:border-b-0 lg:border-r border-surface-border flex lg:flex-col gap-1 p-2 lg:py-4 lg:px-2 overflow-x-auto lg:overflow-x-visible">
+        <aside class="w-full lg:w-64 shrink-0 lg:sticky lg:top-0">
+            <nav id="settings-nav" class="card p-2 flex lg:flex-col gap-1 overflow-x-auto lg:overflow-x-visible" aria-label="Categorie impostazioni">
 
-            <button type="button" class="settings-nav-btn active" data-section="staff">
-                <span class="settings-nav-icon"><i data-lucide="shield-check" class="w-4 h-4"></i></span>
-                <span class="settings-nav-label">Operatori</span>
-            </button>
+                <span class="hidden lg:block px-3 pt-2 pb-1 text-[10px] font-bold tracking-wider text-foreground-subtle uppercase select-none">Account &amp; Sicurezza</span>
 
-            <button type="button" class="settings-nav-btn" data-section="security">
-                <span class="settings-nav-icon"><i data-lucide="lock" class="w-4 h-4"></i></span>
-                <span class="settings-nav-label">Sicurezza</span>
-            </button>
+                <button type="button" class="settings-nav-btn active" data-section="staff">
+                    <span class="settings-nav-icon bg-accent/15 text-accent">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    </span>
+                    <span class="settings-nav-label">Operatori</span>
+                    <i data-lucide="chevron-right" class="settings-nav-chevron hidden lg:block w-3.5 h-3.5 ml-auto opacity-40"></i>
+                </button>
 
-            <button type="button" class="settings-nav-btn" data-section="asd">
-                <span class="settings-nav-icon"><i data-lucide="building-2" class="w-4 h-4"></i></span>
-                <span class="settings-nav-label">Dati ASD</span>
-            </button>
+                <button type="button" class="settings-nav-btn" data-section="security">
+                    <span class="settings-nav-icon bg-amber-500/15 text-amber-400">
+                        <i data-lucide="lock" class="w-4 h-4"></i>
+                    </span>
+                    <span class="settings-nav-label">Sicurezza PIN</span>
+                    <i data-lucide="chevron-right" class="settings-nav-chevron hidden lg:block w-3.5 h-3.5 ml-auto opacity-40"></i>
+                </button>
 
-            <button type="button" class="settings-nav-btn" data-section="appearance">
-                <span class="settings-nav-icon"><i data-lucide="palette" class="w-4 h-4"></i></span>
-                <span class="settings-nav-label">Aspetto</span>
-            </button>
+                <div class="hidden lg:block my-1.5 border-t border-surface-border"></div>
+                <span class="hidden lg:block px-3 pt-1 pb-1 text-[10px] font-bold tracking-wider text-foreground-subtle uppercase select-none">Palestra</span>
 
-            <button type="button" class="settings-nav-btn" data-section="hardware">
-                <span class="settings-nav-icon"><i data-lucide="cpu" class="w-4 h-4"></i></span>
-                <span class="settings-nav-label">Hardware</span>
-            </button>
+                <button type="button" class="settings-nav-btn" data-section="asd">
+                    <span class="settings-nav-icon bg-emerald-500/15 text-emerald-400">
+                        <i data-lucide="building-2" class="w-4 h-4"></i>
+                    </span>
+                    <span class="settings-nav-label">Dati ASD</span>
+                    <i data-lucide="chevron-right" class="settings-nav-chevron hidden lg:block w-3.5 h-3.5 ml-auto opacity-40"></i>
+                </button>
 
-            <button type="button" class="settings-nav-btn" data-section="email">
-                <span class="settings-nav-icon"><i data-lucide="mail" class="w-4 h-4"></i></span>
-                <span class="settings-nav-label">Email & SMTP</span>
-            </button>
+                <button type="button" class="settings-nav-btn" data-section="appearance">
+                    <span class="settings-nav-icon bg-pink-500/15 text-pink-400">
+                        <i data-lucide="palette" class="w-4 h-4"></i>
+                    </span>
+                    <span class="settings-nav-label">Aspetto</span>
+                    <i data-lucide="chevron-right" class="settings-nav-chevron hidden lg:block w-3.5 h-3.5 ml-auto opacity-40"></i>
+                </button>
 
-            <button type="button" class="settings-nav-btn" data-section="backup">
-                <span class="settings-nav-icon"><i data-lucide="database" class="w-4 h-4"></i></span>
-                <span class="settings-nav-label">Backup</span>
-            </button>
-        </nav>
+                <div class="hidden lg:block my-1.5 border-t border-surface-border"></div>
+                <span class="hidden lg:block px-3 pt-1 pb-1 text-[10px] font-bold tracking-wider text-foreground-subtle uppercase select-none">Sistema &amp; Rete</span>
+
+                <button type="button" class="settings-nav-btn" data-section="hardware">
+                    <span class="settings-nav-icon bg-sky-500/15 text-sky-400">
+                        <i data-lucide="cpu" class="w-4 h-4"></i>
+                    </span>
+                    <span class="settings-nav-label">Hardware NFC</span>
+                    <i data-lucide="chevron-right" class="settings-nav-chevron hidden lg:block w-3.5 h-3.5 ml-auto opacity-40"></i>
+                </button>
+
+                <button type="button" class="settings-nav-btn" data-section="email">
+                    <span class="settings-nav-icon bg-violet-500/15 text-violet-400">
+                        <i data-lucide="mail" class="w-4 h-4"></i>
+                    </span>
+                    <span class="settings-nav-label">Email &amp; SMTP</span>
+                    <i data-lucide="chevron-right" class="settings-nav-chevron hidden lg:block w-3.5 h-3.5 ml-auto opacity-40"></i>
+                </button>
+
+                <button type="button" class="settings-nav-btn" data-section="backup">
+                    <span class="settings-nav-icon bg-teal-500/15 text-teal-400">
+                        <i data-lucide="database" class="w-4 h-4"></i>
+                    </span>
+                    <span class="settings-nav-label">Backup</span>
+                    <i data-lucide="chevron-right" class="settings-nav-chevron hidden lg:block w-3.5 h-3.5 ml-auto opacity-40"></i>
+                </button>
+            </nav>
+        </aside>
 
         <!-- ===== CONTENT PANELS ===== -->
-        <div class="flex-1 min-w-0 p-4 lg:p-6 space-y-6">
+        <div class="flex-1 w-full min-w-0 space-y-6">
 
             <!-- ===================== OPERATORI ===================== -->
-            <div id="section-staff" class="settings-section space-y-6">
-                <div class="settings-section-header">
-                    <div class="settings-section-icon"><i data-lucide="shield-check" class="w-5 h-5"></i></div>
-                    <div>
-                        <h2 class="settings-section-title">Gestione Operatori / Staff</h2>
-                        <p class="settings-section-desc">Crea account collaboratori e assegna ruoli con accesso limitato alle pagine dell'applicazione.</p>
+            <section id="section-staff" class="settings-section card p-6 space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-surface-border pb-4">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="p-2.5 bg-accent/10 text-accent rounded-xl shrink-0">
+                            <i data-lucide="shield-check" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <h2 class="text-base font-semibold text-foreground">Gestione Operatori / Staff</h2>
+                            <p class="text-xs text-foreground-muted mt-0.5">Crea account collaboratori e assegna ruoli con accesso limitato alle pagine dell'applicazione.</p>
+                        </div>
                     </div>
-                    <button type="button" class="btn-primary flex items-center gap-2 text-xs py-1.5 px-3 ml-auto shrink-0" id="add-staff-btn">
+                    <button type="button" class="btn-primary flex items-center gap-2 text-xs py-2 px-3.5 shrink-0" id="add-staff-btn">
                         <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
                         Nuovo Operatore
                     </button>
                 </div>
 
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto rounded-lg border border-surface-border">
                     <table class="w-full text-left text-xs text-foreground">
                         <thead class="bg-surface-hover/50 text-foreground-muted border-b border-surface-border uppercase font-semibold">
                             <tr>
@@ -82,62 +117,66 @@
                             </tr>
                         </thead>
                         <tbody id="staff-table-body" class="divide-y divide-surface-border/50">
-                            <tr><td colspan="5" class="py-4 text-center text-foreground-muted">Caricamento operatori...</td></tr>
+                            <tr><td colspan="5" class="py-6 text-center text-foreground-muted">Caricamento operatori...</td></tr>
                         </tbody>
                     </table>
                 </div>
-            </div>
+            </section>
 
             <!-- ===================== SICUREZZA ===================== -->
-            <div id="section-security" class="settings-section hidden space-y-6">
-                <div class="settings-section-header">
-                    <div class="settings-section-icon"><i data-lucide="lock" class="w-5 h-5"></i></div>
+            <section id="section-security" class="settings-section hidden card p-6 space-y-5">
+                <div class="flex items-center gap-3 border-b border-surface-border pb-4">
+                    <div class="p-2.5 bg-amber-500/10 text-amber-400 rounded-xl shrink-0">
+                        <i data-lucide="lock" class="w-5 h-5"></i>
+                    </div>
                     <div>
-                        <h2 class="settings-section-title">Protezione PIN</h2>
-                        <p class="settings-section-desc">Richiedi un PIN numerico a 4 cifre per accedere alla Dashboard o alla sezione Incassi.</p>
+                        <h2 class="text-base font-semibold text-foreground">Protezione PIN (Dashboard &amp; Incassi)</h2>
+                        <p class="text-xs text-foreground-muted mt-0.5">Richiedi un PIN numerico a 4 cifre per accedere alla Dashboard o alla sezione Incassi.</p>
                     </div>
                 </div>
 
                 <form id="pin-form" class="space-y-4">
-                    <div class="flex items-center">
+                    <div class="flex items-center p-3 rounded-lg bg-surface-hover/30 border border-surface-border">
                         <label class="flex items-center cursor-pointer select-none">
                             <input type="checkbox" id="pin-enabled" class="checkbox" />
-                            <span class="ml-2 text-sm font-medium text-foreground">Abilita protezione con PIN</span>
+                            <span class="ml-2.5 text-sm font-medium text-foreground">Abilita protezione con PIN</span>
                         </label>
                     </div>
 
                     <div id="pin-inputs-container" class="space-y-3 hidden">
                         <div class="max-w-xs">
-                            <div class="flex items-center justify-between mb-1">
+                            <div class="flex items-center justify-between mb-1.5">
                                 <label class="block text-xs font-medium text-foreground-muted" for="pin-code">PIN Numerico (4 cifre)</label>
                                 <span id="pin-saved-badge" class="text-[11px] font-medium text-success hidden">✓ PIN configurato</span>
                             </div>
                             <div class="relative">
-                                <input type="password" id="pin-code" maxlength="4" pattern="[0-9]{4}" inputmode="numeric" class="input tracking-widest text-center text-lg font-mono" placeholder="es. 0707" />
+                                <input type="password" id="pin-code" maxlength="4" pattern="[0-9]{4}" inputmode="numeric" class="input tracking-widest text-center text-lg font-mono pr-10" placeholder="es. 0707" />
                                 <button type="button" id="toggle-pin-visibility" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-foreground-muted hover:text-foreground">
                                     <i data-lucide="eye" class="w-4 h-4" id="toggle-pin-icon"></i>
                                 </button>
                             </div>
-                            <p class="text-[11px] text-foreground-muted mt-1" id="pin-hint">Inserisci un PIN a 4 cifre (es. 0707). Lascia vuoto per non modificare il PIN salvato.</p>
+                            <p class="text-[11px] text-foreground-muted mt-1.5" id="pin-hint">Inserisci un PIN a 4 cifre (es. 0707). Lascia vuoto per non modificare il PIN salvato.</p>
                         </div>
                     </div>
 
-                    <div class="pt-2 flex items-center justify-end gap-3 border-t border-surface-border">
+                    <div class="pt-4 flex items-center justify-end gap-3 border-t border-surface-border">
                         <button type="submit" class="btn-primary flex items-center gap-2" id="pin-save-btn">
                             <i data-lucide="save" class="w-4 h-4"></i>
                             Salva PIN
                         </button>
                     </div>
                 </form>
-            </div>
+            </section>
 
             <!-- ===================== DATI ASD ===================== -->
-            <div id="section-asd" class="settings-section hidden space-y-6">
-                <div class="settings-section-header">
-                    <div class="settings-section-icon"><i data-lucide="building-2" class="w-5 h-5"></i></div>
+            <section id="section-asd" class="settings-section hidden card p-6 space-y-5">
+                <div class="flex items-center gap-3 border-b border-surface-border pb-4">
+                    <div class="p-2.5 bg-emerald-500/10 text-emerald-400 rounded-xl shrink-0">
+                        <i data-lucide="building-2" class="w-5 h-5"></i>
+                    </div>
                     <div>
-                        <h2 class="settings-section-title">Dati Associazione Sportiva Dilettantistica (ASD) & Ricevute</h2>
-                        <p class="settings-section-desc">Configura i dati fiscali dell'ASD riportati nelle ricevute di pagamento emesse per gli associati.</p>
+                        <h2 class="text-base font-semibold text-foreground">Dati Associazione Sportiva Dilettantistica (ASD) &amp; Ricevute</h2>
+                        <p class="text-xs text-foreground-muted mt-0.5">Configura i dati fiscali dell'ASD riportati nelle ricevute di pagamento emesse per gli associati.</p>
                     </div>
                 </div>
 
@@ -172,22 +211,24 @@
                             <textarea id="asd-tax-note" rows="2" class="input text-xs resize-none" placeholder="Operazione istituzionale non soggetta ad IVA ai sensi dell'art. 4, comma 4, D.P.R. 633/1972 e dell'art. 148, comma 3, TUIR (D.P.R. 917/1986)."></textarea>
                         </div>
                     </div>
-                    <div class="pt-2 flex items-center justify-end gap-3 border-t border-surface-border">
+                    <div class="pt-4 flex items-center justify-end gap-3 border-t border-surface-border">
                         <button type="submit" class="btn-primary flex items-center gap-2" id="asd-save-btn">
                             <i data-lucide="save" class="w-4 h-4"></i>
                             Salva Dati ASD
                         </button>
                     </div>
                 </form>
-            </div>
+            </section>
 
             <!-- ===================== ASPETTO ===================== -->
-            <div id="section-appearance" class="settings-section hidden space-y-6">
-                <div class="settings-section-header">
-                    <div class="settings-section-icon"><i data-lucide="palette" class="w-5 h-5"></i></div>
+            <section id="section-appearance" class="settings-section hidden card p-6 space-y-5">
+                <div class="flex items-center gap-3 border-b border-surface-border pb-4">
+                    <div class="p-2.5 bg-pink-500/10 text-pink-400 rounded-xl shrink-0">
+                        <i data-lucide="palette" class="w-5 h-5"></i>
+                    </div>
                     <div>
-                        <h2 class="settings-section-title">Aspetto Pagina Prenotazioni Pubblica</h2>
-                        <p class="settings-section-desc">Personalizza il colore principale della pagina pubblica <code class="font-mono text-foreground">/prenota</code>. Se non modificato, resta il colore predefinito.</p>
+                        <h2 class="text-base font-semibold text-foreground">Aspetto Pagina Prenotazioni Pubblica</h2>
+                        <p class="text-xs text-foreground-muted mt-0.5">Personalizza il colore principale della pagina pubblica <code class="font-mono text-foreground">/prenota</code>. Se non modificato, resta il colore predefinito.</p>
                     </div>
                 </div>
 
@@ -217,7 +258,7 @@
 
                     <div>
                         <span class="block text-xs font-medium text-foreground-muted mb-2">Colori rapidi</span>
-                        <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2.5">
                             <button type="button" class="booking-color-preset w-7 h-7 rounded-full border border-white/20 hover:scale-110 transition-transform cursor-pointer" data-color="#6366f1" style="background-color: #6366f1;" title="Indaco (Default)"></button>
                             <button type="button" class="booking-color-preset w-7 h-7 rounded-full border border-white/20 hover:scale-110 transition-transform cursor-pointer" data-color="#10b981" style="background-color: #10b981;" title="Smeraldo"></button>
                             <button type="button" class="booking-color-preset w-7 h-7 rounded-full border border-white/20 hover:scale-110 transition-transform cursor-pointer" data-color="#3b82f6" style="background-color: #3b82f6;" title="Blu"></button>
@@ -227,7 +268,7 @@
                         </div>
                     </div>
 
-                    <div class="pt-2 flex items-center justify-end gap-3 border-t border-surface-border">
+                    <div class="pt-4 flex items-center justify-end gap-3 border-t border-surface-border">
                         <button type="button" class="btn-ghost" id="booking-theme-reset-btn">Ripristina Default</button>
                         <button type="submit" class="btn-primary flex items-center gap-2" id="booking-theme-save-btn">
                             <i data-lucide="save" class="w-4 h-4"></i>
@@ -235,23 +276,25 @@
                         </button>
                     </div>
                 </form>
-            </div>
+            </section>
 
             <!-- ===================== HARDWARE ===================== -->
-            <div id="section-hardware" class="settings-section hidden space-y-6">
-                <div class="settings-section-header">
-                    <div class="settings-section-icon"><i data-lucide="cpu" class="w-5 h-5"></i></div>
+            <section id="section-hardware" class="settings-section hidden card p-6 space-y-5">
+                <div class="flex items-center gap-3 border-b border-surface-border pb-4">
+                    <div class="p-2.5 bg-sky-500/10 text-sky-400 rounded-xl shrink-0">
+                        <i data-lucide="cpu" class="w-5 h-5"></i>
+                    </div>
                     <div>
-                        <h2 class="settings-section-title">Hardware NFC Gateway</h2>
-                        <p class="settings-section-desc">Abilita e indirizza il gateway NFC per l'accesso ai tornelli.</p>
+                        <h2 class="text-base font-semibold text-foreground">Hardware NFC Gateway</h2>
+                        <p class="text-xs text-foreground-muted mt-0.5">Abilita e indirizza il gateway NFC per l'accesso ai tornelli.</p>
                     </div>
                 </div>
 
                 <form id="nfc-form" class="space-y-4">
-                    <div class="flex items-center">
+                    <div class="flex items-center p-3 rounded-lg bg-surface-hover/30 border border-surface-border">
                         <label class="flex items-center cursor-pointer select-none">
                             <input type="checkbox" id="nfc-enabled" class="checkbox" />
-                            <span class="ml-2 text-sm text-foreground">Abilita Gateway NFC</span>
+                            <span class="ml-2.5 text-sm font-medium text-foreground">Abilita Gateway NFC</span>
                         </label>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -264,7 +307,7 @@
                             <input type="number" min="1" max="65535" id="nfc-port" class="input" placeholder="2167" required />
                         </div>
                     </div>
-                    <div class="pt-2 flex items-center justify-end gap-3 border-t border-surface-border">
+                    <div class="pt-4 flex items-center justify-end gap-3 border-t border-surface-border">
                         <button type="button" class="btn-ghost" id="nfc-reset-btn">Ripristina</button>
                         <button type="submit" class="btn-primary flex items-center gap-2" id="nfc-save-btn">
                             <i data-lucide="save" class="w-4 h-4"></i>
@@ -272,18 +315,20 @@
                         </button>
                     </div>
                 </form>
-            </div>
+            </section>
 
             <!-- ===================== EMAIL & SMTP ===================== -->
             <div id="section-email" class="settings-section hidden space-y-6">
 
                 <!-- SMTP Config -->
-                <div>
-                    <div class="settings-section-header mb-4">
-                        <div class="settings-section-icon"><i data-lucide="mail" class="w-5 h-5"></i></div>
+                <section class="card p-6 space-y-5">
+                    <div class="flex items-center gap-3 border-b border-surface-border pb-4">
+                        <div class="p-2.5 bg-violet-500/10 text-violet-400 rounded-xl shrink-0">
+                            <i data-lucide="mail" class="w-5 h-5"></i>
+                        </div>
                         <div>
-                            <h2 class="settings-section-title">Configurazione SMTP</h2>
-                            <p class="settings-section-desc">Personalizza le credenziali SMTP per l'invio delle email. Se non configurato, verrà utilizzato il server SMTP globale.</p>
+                            <h2 class="text-base font-semibold text-foreground">Configurazione SMTP Email</h2>
+                            <p class="text-xs text-foreground-muted mt-0.5">Personalizza le credenziali SMTP per l'invio delle email. Se non configurato, verrà utilizzato il server SMTP globale.</p>
                         </div>
                     </div>
                     <form id="smtp-form" class="space-y-4">
@@ -322,8 +367,8 @@
                                 <span class="ml-2 text-sm text-foreground">Abilita STARTTLS</span>
                             </label>
                         </div>
-                        <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-surface-border">
-                            <div class="flex items-center gap-2">
+                        <div class="pt-4 flex flex-wrap items-center justify-between gap-3 border-t border-surface-border">
+                            <div class="flex flex-wrap items-center gap-2">
                                 <button type="button" class="btn-secondary flex items-center gap-2 text-xs" id="smtp-test-btn">
                                     <i data-lucide="refresh-cw" class="w-4 h-4" id="test-spinner"></i>
                                     Testa Connessione
@@ -339,80 +384,82 @@
                             </button>
                         </div>
                     </form>
-                </div>
-
-                <!-- Divider -->
-                <div class="border-t border-surface-border"></div>
+                </section>
 
                 <!-- Template Email Personalizzati -->
-                <div>
-                    <div class="settings-section-header mb-4">
-                        <div class="settings-section-icon"><i data-lucide="file-text" class="w-5 h-5"></i></div>
-                        <div>
-                            <h2 class="settings-section-title">Modelli Email Personalizzati</h2>
-                            <p class="settings-section-desc">Crea e gestisci i template rapidi da usare per l'invio ai tuoi iscritti.</p>
+                <section class="card p-6 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-surface-border pb-4">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="p-2.5 bg-accent/10 text-accent rounded-xl shrink-0">
+                                <i data-lucide="file-text" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h2 class="text-base font-semibold text-foreground">Modelli Email Personalizzati</h2>
+                                <p class="text-xs text-foreground-muted mt-0.5">Crea e gestisci i template rapidi da usare per l'invio ai tuoi iscritti.</p>
+                            </div>
                         </div>
-                        <button type="button" class="btn-primary flex items-center gap-2 text-xs py-1.5 px-3 ml-auto shrink-0" id="add-template-btn">
+                        <button type="button" class="btn-primary flex items-center gap-2 text-xs py-2 px-3.5 shrink-0" id="add-template-btn">
                             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                             Nuovo Template
                         </button>
                     </div>
                     <div id="templates-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-                    <div id="no-templates-msg" class="hidden text-center py-8 text-foreground-muted text-sm bg-surface-hover/20 rounded border border-dashed border-surface-border">
+                    <div id="no-templates-msg" class="hidden text-center py-8 text-foreground-muted text-sm bg-surface-hover/20 rounded-lg border border-dashed border-surface-border">
                         Nessun template personalizzato presente. Verranno utilizzati i template predefiniti di sistema.
                     </div>
-                </div>
-
-                <!-- Divider -->
-                <div class="border-t border-surface-border"></div>
+                </section>
 
                 <!-- Template Automatici di Sistema -->
-                <div>
-                    <div class="settings-section-header mb-4">
-                        <div class="settings-section-icon"><i data-lucide="mail-check" class="w-5 h-5"></i></div>
+                <section class="card p-6 space-y-5">
+                    <div class="flex items-center gap-3 border-b border-surface-border pb-4">
+                        <div class="p-2.5 bg-accent/10 text-accent rounded-xl shrink-0">
+                            <i data-lucide="mail-check" class="w-5 h-5"></i>
+                        </div>
                         <div>
-                            <h2 class="settings-section-title">Modelli Email Automatiche di Sistema</h2>
-                            <p class="settings-section-desc">Personalizza l'email di benvenuto per i nuovi iscritti e gli avvisi automatici di scadenza.</p>
+                            <h2 class="text-base font-semibold text-foreground">Modelli Email Automatiche di Sistema</h2>
+                            <p class="text-xs text-foreground-muted mt-0.5">Personalizza l'email di benvenuto per i nuovi iscritti e gli avvisi automatici di scadenza.</p>
                         </div>
                     </div>
                     <div id="expiration-templates-container" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
-                    <div id="no-expiration-templates-msg" class="hidden text-center py-8 text-foreground-muted text-sm bg-surface-hover/20 rounded border border-dashed border-surface-border">
+                    <div id="no-expiration-templates-msg" class="hidden text-center py-8 text-foreground-muted text-sm bg-surface-hover/20 rounded-lg border border-dashed border-surface-border">
                         Caricamento template automatici...
                     </div>
-                </div>
+                </section>
             </div>
 
             <!-- ===================== BACKUP ===================== -->
-            <div id="section-backup" class="settings-section hidden space-y-6">
-                <div class="settings-section-header">
-                    <div class="settings-section-icon"><i data-lucide="database" class="w-5 h-5"></i></div>
+            <section id="section-backup" class="settings-section hidden card p-6 space-y-5">
+                <div class="flex items-center gap-3 border-b border-surface-border pb-4">
+                    <div class="p-2.5 bg-teal-500/10 text-teal-400 rounded-xl shrink-0">
+                        <i data-lucide="database" class="w-5 h-5"></i>
+                    </div>
                     <div>
-                        <h2 class="settings-section-title">Backup Database</h2>
-                        <p class="settings-section-desc">Crea un backup manuale del database e scaricalo sul tuo computer.</p>
+                        <h2 class="text-base font-semibold text-foreground">Backup Database</h2>
+                        <p class="text-xs text-foreground-muted mt-0.5">Crea un backup manuale del database e scaricalo sul tuo computer.</p>
                     </div>
                 </div>
 
                 <div id="backup-status" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div class="bg-surface-hover/30 rounded-lg p-3">
-                        <p class="text-[10px] font-medium text-foreground-muted uppercase tracking-wide">Stato</p>
+                    <div class="bg-surface-hover/30 border border-surface-border rounded-lg p-3.5">
+                        <p class="text-[10px] font-semibold text-foreground-muted uppercase tracking-wider">Stato</p>
                         <p id="backup-enabled" class="text-sm font-semibold text-foreground mt-1">—</p>
                     </div>
-                    <div class="bg-surface-hover/30 rounded-lg p-3">
-                        <p class="text-[10px] font-medium text-foreground-muted uppercase tracking-wide">Backup Salvati</p>
+                    <div class="bg-surface-hover/30 border border-surface-border rounded-lg p-3.5">
+                        <p class="text-[10px] font-semibold text-foreground-muted uppercase tracking-wider">Backup Salvati</p>
                         <p id="backup-count" class="text-sm font-semibold text-foreground mt-1">—</p>
                     </div>
-                    <div class="bg-surface-hover/30 rounded-lg p-3">
-                        <p class="text-[10px] font-medium text-foreground-muted uppercase tracking-wide">Ultimo Backup</p>
+                    <div class="bg-surface-hover/30 border border-surface-border rounded-lg p-3.5">
+                        <p class="text-[10px] font-semibold text-foreground-muted uppercase tracking-wider">Ultimo Backup</p>
                         <p id="backup-last" class="text-sm font-semibold text-foreground mt-1">—</p>
                     </div>
                 </div>
 
                 <div id="backup-list-container" class="hidden">
                     <p class="text-xs font-medium text-foreground-muted mb-2">Backup esistenti:</p>
-                    <div id="backup-list" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+                    <div id="backup-list" class="space-y-1.5 max-h-44 overflow-y-auto pr-1"></div>
                 </div>
 
-                <div class="pt-2 flex items-center justify-between border-t border-surface-border">
+                <div class="pt-4 flex flex-wrap items-center justify-between gap-3 border-t border-surface-border">
                     <button type="button" class="btn-ghost flex items-center gap-2 text-xs" id="backup-refresh-btn">
                         <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
                         Aggiorna stato
@@ -422,7 +469,7 @@
                         Crea e Scarica Backup
                     </button>
                 </div>
-            </div>
+            </section>
 
         </div><!-- /content panels -->
     </div><!-- /settings layout -->
@@ -555,73 +602,52 @@
 
     <!-- ===== INLINE STYLES ===== -->
     <style>
-        /* Nav buttons */
         .settings-nav-btn {
             display: flex;
             align-items: center;
             gap: 0.625rem;
-            padding: 0.5rem 0.75rem;
+            padding: 0.5rem 0.625rem;
             border-radius: 0.5rem;
             font-size: 0.8125rem;
             font-weight: 500;
-            color: var(--color-foreground-muted, #a1a1aa);
+            color: var(--text-muted, #a1a1aa);
             background: transparent;
-            border: none;
+            border: 1px solid transparent;
             cursor: pointer;
-            transition: background 0.12s, color 0.12s;
+            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
             white-space: nowrap;
             flex-shrink: 0;
             text-align: left;
             width: 100%;
         }
         @media (max-width: 1023px) {
-            .settings-nav-btn { width: auto; }
+            .settings-nav-btn {
+                width: auto;
+                padding: 0.45rem 0.75rem;
+            }
         }
         .settings-nav-btn:hover {
-            background: rgba(255,255,255,0.05);
-            color: var(--color-foreground, #fafafa);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text, #f4f4f5);
         }
         .settings-nav-btn.active {
-            background: rgba(99,102,241,0.12);
-            color: #818cf8;
+            background: rgba(99, 102, 241, 0.12);
+            border-color: rgba(99, 102, 241, 0.25);
+            color: #ffffff;
             font-weight: 600;
+        }
+        .settings-nav-btn.active .settings-nav-chevron {
+            opacity: 1;
+            color: #818cf8;
         }
         .settings-nav-icon {
             display: flex;
             align-items: center;
             justify-content: center;
-            width: 1.5rem;
-            height: 1.5rem;
+            width: 1.75rem;
+            height: 1.75rem;
+            border-radius: 0.45rem;
             flex-shrink: 0;
-        }
-        /* Section header row */
-        .settings-section-header {
-            display: flex;
-            align-items: flex-start;
-            gap: 0.75rem;
-        }
-        .settings-section-icon {
-            padding: 0.4rem;
-            background: rgba(99,102,241,0.1);
-            color: #818cf8;
-            border-radius: 0.5rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            margin-top: 0.1rem;
-        }
-        .settings-section-title {
-            font-size: 0.9375rem;
-            font-weight: 600;
-            color: var(--color-foreground, #fafafa);
-            line-height: 1.4;
-        }
-        .settings-section-desc {
-            font-size: 0.75rem;
-            color: var(--color-foreground-muted, #a1a1aa);
-            margin-top: 0.1rem;
-            line-height: 1.5;
         }
     </style>
 
@@ -629,14 +655,16 @@
     <script th:inline="javascript">
         $(document).ready(function() {
             // ── Inner sidebar navigation ──────────────────────────────────────
-            $('.settings-nav-btn').on('click', function() {
-                const target = $(this).data('section');
+            function activateSection(target) {
                 $('.settings-nav-btn').removeClass('active');
-                $(this).addClass('active');
+                $('[data-section="' + target + '"]').addClass('active');
                 $('.settings-section').addClass('hidden');
                 $('#section-' + target).removeClass('hidden');
+            }
 
-                // Persist last active section in sessionStorage
+            $('.settings-nav-btn').on('click', function() {
+                const target = $(this).data('section');
+                activateSection(target);
                 try { sessionStorage.setItem('gymflow_settings_section', target); } catch(e) {}
             });
 
@@ -644,10 +672,7 @@
             try {
                 const saved = sessionStorage.getItem('gymflow_settings_section');
                 if (saved && $('#section-' + saved).length) {
-                    $('.settings-nav-btn').removeClass('active');
-                    $('[data-section="' + saved + '"]').addClass('active');
-                    $('.settings-section').addClass('hidden');
-                    $('#section-' + saved).removeClass('hidden');
+                    activateSection(saved);
                 }
             } catch(e) {}
 
@@ -697,8 +722,15 @@
                     url: '/api/staff', type: 'GET',
                     success: function(users) { staffUsers = users || []; renderStaffTable(); },
                     error: function(xhr) {
-                        if (xhr.status === 403) $('#section-staff').addClass('hidden');
-                        else showToast('Errore nel caricamento degli operatori', 'danger');
+                        if (xhr.status === 403) {
+                            $('[data-section="staff"]').addClass('hidden');
+                            $('#section-staff').addClass('hidden');
+                            if ($('[data-section="staff"]').hasClass('active')) {
+                                activateSection('security');
+                            }
+                        } else {
+                            showToast('Errore nel caricamento degli operatori', 'danger');
+                        }
                     }
                 });
             }
@@ -707,7 +739,7 @@
                 const tbody = $('#staff-table-body');
                 tbody.empty();
                 if (!staffUsers.length) {
-                    tbody.append('<tr><td colspan="5" class="py-4 text-center text-foreground-muted">Nessun operatore configurato.</td></tr>');
+                    tbody.append('<tr><td colspan="5" class="py-6 text-center text-foreground-muted">Nessun operatore configurato.</td></tr>');
                     return;
                 }
                 staffUsers.forEach(u => {
@@ -832,7 +864,6 @@
                 $.ajax({
                     url: '/api/gym/settings', type: 'GET',
                     success: function(data) {
-                        // ASD
                         $('#asd-name').val(data.asdName || '');
                         $('#asd-legal-address').val(data.asdLegalAddress || '');
                         $('#asd-fiscal-code').val(data.asdFiscalCode || '');
@@ -841,17 +872,14 @@
                         $('#asd-affiliation').val(data.asdAffiliation || '');
                         $('#asd-tax-note').val(data.receiptTaxNote || '');
 
-                        // Booking color
                         const bookingColor = /^#[0-9a-fA-F]{6}$/.test(data.publicBookingAccentColor || '')
                             ? data.publicBookingAccentColor : '#6366f1';
                         syncBookingColorUI(bookingColor);
 
-                        // NFC
                         $('#nfc-enabled').prop('checked', data.nfcEnabled || false);
                         $('#nfc-ip').val(data.nfcIp || '0.0.0.0');
                         $('#nfc-port').val(data.nfcPort || 2167);
 
-                        // PIN
                         const pinEnabled = Boolean(data.pinEnabled);
                         $('#pin-enabled').prop('checked', pinEnabled);
                         $('#pin-inputs-container').toggleClass('hidden', !pinEnabled);
@@ -1176,7 +1204,7 @@
                             $('#backup-last').text(new Date(backups[0].lastModified).toLocaleString('it-IT'));
                             const list = $('#backup-list').empty();
                             backups.forEach(b => list.append(`
-                                <div class="flex items-center justify-between bg-surface-hover/20 rounded px-3 py-2">
+                                <div class="flex items-center justify-between bg-surface-hover/20 border border-surface-border rounded-lg px-3 py-2">
                                     <div class="flex items-center gap-2 min-w-0">
                                         <i data-lucide="file-archive" class="w-3.5 h-3.5 text-foreground-muted shrink-0"></i>
                                         <span class="text-xs text-foreground font-mono truncate">${b.name}</span>
