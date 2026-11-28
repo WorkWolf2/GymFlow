@@ -32,19 +32,37 @@ class SecurityConfigTest {
     void testSecurityFilterChainBuildsSuccessfully() throws Exception {
         SecurityConfig config = new SecurityConfig(rateLimitingFilter, jwtAuthFilter, userDetailsService);
 
-        HttpSecurity http = mock(HttpSecurity.class);
-        when(http.csrf(any())).thenReturn(http);
-        when(http.cors(any())).thenReturn(http);
-        when(http.sessionManagement(any())).thenReturn(http);
-        when(http.authorizeHttpRequests(any())).thenReturn(http);
-        when(http.authenticationProvider(any())).thenReturn(http);
-        when(http.addFilterAfter(any(), any())).thenReturn(http);
-        when(http.addFilterBefore(any(), any())).thenReturn(http);
-        when(http.build()).thenReturn(mock(DefaultSecurityFilterChain.class));
+        HttpSecurity apiHttp = mock(HttpSecurity.class);
+        when(apiHttp.securityMatcher(any(String[].class))).thenReturn(apiHttp);
+        when(apiHttp.csrf(any())).thenReturn(apiHttp);
+        when(apiHttp.cors(any())).thenReturn(apiHttp);
+        when(apiHttp.sessionManagement(any())).thenReturn(apiHttp);
+        when(apiHttp.exceptionHandling(any())).thenReturn(apiHttp);
+        when(apiHttp.authorizeHttpRequests(any())).thenReturn(apiHttp);
+        when(apiHttp.authenticationProvider(any())).thenReturn(apiHttp);
+        when(apiHttp.addFilterAfter(any(), any())).thenReturn(apiHttp);
+        when(apiHttp.addFilterBefore(any(), any())).thenReturn(apiHttp);
+        when(apiHttp.build()).thenReturn(mock(DefaultSecurityFilterChain.class));
 
-        assertDoesNotThrow(() -> config.securityFilterChain(http));
+        assertDoesNotThrow(() -> config.apiSecurityFilterChain(apiHttp));
 
-        verify(http).addFilterAfter(rateLimitingFilter, CorsFilter.class);
-        verify(http).addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+        verify(apiHttp).addFilterAfter(rateLimitingFilter, CorsFilter.class);
+        verify(apiHttp).addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+
+        HttpSecurity uiHttp = mock(HttpSecurity.class);
+        when(uiHttp.cors(any())).thenReturn(uiHttp);
+        when(uiHttp.sessionManagement(any())).thenReturn(uiHttp);
+        when(uiHttp.authorizeHttpRequests(any())).thenReturn(uiHttp);
+        when(uiHttp.formLogin(any())).thenReturn(uiHttp);
+        when(uiHttp.logout(any())).thenReturn(uiHttp);
+        when(uiHttp.authenticationProvider(any())).thenReturn(uiHttp);
+        when(uiHttp.addFilterAfter(any(), any())).thenReturn(uiHttp);
+        when(uiHttp.build()).thenReturn(mock(DefaultSecurityFilterChain.class));
+
+        assertDoesNotThrow(() -> config.securityFilterChain(uiHttp));
+
+        verify(uiHttp).formLogin(any());
+        verify(uiHttp).logout(any());
+        verify(uiHttp).addFilterAfter(rateLimitingFilter, CorsFilter.class);
     }
 }

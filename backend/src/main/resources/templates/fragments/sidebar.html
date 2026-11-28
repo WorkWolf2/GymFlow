@@ -132,6 +132,7 @@
         </div>
         
         <div class="flex items-center gap-1">
+            <form id="logout-form" th:action="@{/logout}" method="post" class="hidden"></form>
             <button id="logout-btn" class="flex min-h-9 flex-1 items-center justify-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-foreground-muted hover:text-danger hover:bg-danger/10 border border-transparent hover:border-danger/20 transition-all duration-150" title="Disconnetti">
                 <i data-lucide="log-out" class="w-3.5 h-3.5 shrink-0"></i>
                 <span class="sidebar-text">Disconnetti</span>
@@ -205,7 +206,7 @@
                 localStorage.removeItem('user_permissions');
                 sessionStorage.removeItem('gymflow_pin_unlocked_dashboard');
                 sessionStorage.removeItem('gymflow_pin_unlocked_payments');
-                window.location.href = '/login';
+                $('#logout-form').submit();
             });
             
             // Load user info if token exists

@@ -15,14 +15,20 @@
 
         <!-- Card -->
         <div class="card p-6">
-            <form id="login-form" class="space-y-4">
+            <form id="login-form" th:action="@{/login}" method="post" class="space-y-4">
+                <div th:if="${param.error}" class="text-danger text-sm font-medium bg-danger-bg p-2 rounded">
+                    Credenziali non valide. Riprova.
+                </div>
+                <div th:if="${param.logout}" class="text-success text-sm font-medium bg-success/10 p-2 rounded">
+                    Disconnessione effettuata con successo.
+                </div>
                 <div id="error-message" class="hidden text-danger text-sm font-medium bg-danger-bg p-2 rounded"></div>
                 
                 <div>
                     <label class="block text-xs font-medium text-foreground-muted mb-1.5">
                         Email
                     </label>
-                    <input type="email" id="email" placeholder="admin@gymflow.com" required class="input" />
+                    <input type="email" id="email" name="email" placeholder="admin@gymflow.com" required class="input" />
                 </div>
 
                 <div>
@@ -30,7 +36,7 @@
                         Password
                     </label>
                     <div class="relative">
-                        <input type="password" id="password" placeholder="••••••••" required class="input pr-10" />
+                        <input type="password" id="password" name="password" placeholder="••••••••" required class="input pr-10" />
                         <button type="button" id="toggle-password" aria-label="Mostra password" aria-pressed="false"
                                 class="absolute inset-y-0 right-0 flex items-center px-3 text-foreground-muted hover:text-foreground transition-colors">
                             <i data-lucide="eye" class="w-4 h-4"></i>
@@ -59,32 +65,9 @@
                     if (window.lucide) lucide.createIcons();
                 });
 
-                let token = localStorage.getItem('jwt_token');
-
-                if (token) {
-                    try {
-                        const base64 = token.split('.')[1];
-                        if (!base64) throw new Error("Invalid token");
-
-                        const payload = JSON.parse(atob(base64));
-
-                        if (!payload.exp) {
-                            throw new Error("Missing exp");
-                        }
-
-                        if (payload.exp * 1000 > Date.now()) {
-                            window.location.href = '/';
-                        } else {
-                            localStorage.removeItem('jwt_token');
-                        }
-
-                    } catch (e) {
-                        localStorage.removeItem('jwt_token');
-                    }
-                }
-
                 $('#login-form').on('submit', function(e) {
                     e.preventDefault();
+                    const form = this;
                     const email = $('#email').val();
                     const password = $('#password').val();
                     const btn = $('#submit-btn');
@@ -103,12 +86,8 @@
                         type: 'POST',
                         contentType: 'application/json',
                         data: JSON.stringify({ email: email, password: password }),
-                        success: function(response) {
-
-                            console.log("LOGIN RESPONSE", response);
-
+                        success: async function(response) {
                             if (response.accessToken) {
-
                                 localStorage.setItem('jwt_token', response.accessToken);
 
                                 if (response.refreshToken) {
@@ -118,13 +97,35 @@
                                 localStorage.setItem('user_full_name', response.fullName || '');
                                 localStorage.setItem('user_role', response.role || '');
                                 localStorage.setItem('user_permissions', JSON.stringify(response.permissions || []));
-                                window.location.href = response.role === 'TRAINER' ? '/clients' : '/dashboard';
 
+                                // Establish Spring Security session for Thymeleaf UI routes
+                                try {
+                                    const formData = new URLSearchParams(new FormData(form));
+                                    const sessionResp = await fetch('/login', {
+                                        method: 'POST',
+                                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                                        body: formData.toString(),
+                                        credentials: 'same-origin'
+                                    });
+                                    if (!sessionResp.ok || (sessionResp.url && sessionResp.url.includes('/login?error'))) {
+                                        showError("Errore nella creazione della sessione");
+                                        return;
+                                    }
+                                    if (response.role === 'TRAINER') {
+                                        window.location.href = '/clients';
+                                    } else if (sessionResp.redirected && sessionResp.url && !sessionResp.url.includes('/login')) {
+                                        window.location.href = sessionResp.url;
+                                    } else {
+                                        window.location.href = '/dashboard';
+                                    }
+                                } catch (err) {
+                                    showError("Errore di rete durante l'avvio della sessione");
+                                }
                             } else {
                                 showError("Token non ricevuto dal server");
                             }
                         },
-                        error: function(xhr) {
+                        error: function() {
                             showError("Credenziali non valide o errore di rete");
                         },
                         complete: function() {
